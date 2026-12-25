@@ -16,29 +16,59 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import org.json.JSONObject;
 
 import java.util.Locale;
 
 public class MainActivity extends Activity implements LocationListener {
     private WebView web;
     private LocationManager lm;
+    private TileCacheManager tileCache;
+    private ObdManager obd;
     private ValueCallback<Uri[]> fileCallback;
     private boolean gpsActive = false;
     private static final int REQ_LOC = 10;
     private static final int REQ_FILE = 11;
+    private static final int REQ_BT = 12;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemUi();
+
+        tileCache = new TileCacheManager(this);
+        obd = new ObdManager(this, new ObdManager.Listener() {
+            @Override
+            public void onStatus(final String state, final String message) {
+                runOnUiThread(() -> {
+                    if (web != null) {
+                        String js = "if(window.onObdStatus)window.onObdStatus("
+                                + JSONObject.quote(state) + "," + JSONObject.quote(message) + ");";
+                        web.evaluateJavascript(js, null);
+                    }
+                });
+            }
+
+            @Override
+            public void onData(final String json) {
+                runOnUiThread(() -> {
+                    if (web != null) {
+                        web.evaluateJavascript("if(window.onObdData)window.onObdData(" + json + ");", null);
+                    }
+                });
+            }
+        });
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0a0f18"));
@@ -54,13 +84,25 @@ public class MainActivity extends Activity implements LocationListener {
         s.setUseWideViewPort(true);
         s.setDisplayZoomControls(false);
 
+        web.addJavascriptInterface(new NativeBridge(), "SportagyNative");
+
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (request != null && request.getUrl() != null) {
+                    String url = request.getUrl().toString();
+                    if (tileCache != null && tileCache.isTileUrl(url)) {
+                        return tileCache.interceptTile(url);
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request != null ? request.getUrl() : null;
                 if (uri == null) return true;
                 String scheme = uri.getScheme();
-                // Keep local assets inside the app; block accidental external redirects on head unit
                 if ("file".equals(scheme) || "about".equals(scheme)) return false;
                 return true;
             }
@@ -96,6 +138,64 @@ public class MainActivity extends Activity implements LocationListener {
             requestPermissions(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+        }
+    }
+
+    private final class NativeBridge {
+        @JavascriptInterface
+        public String getTileCacheStats() {
+            return tileCache != null ? tileCache.getStatsJson() : "{\"count\":0,\"bytes\":0}";
+        }
+
+        @JavascriptInterface
+        public boolean clearTileCache() {
+            return tileCache != null && tileCache.clearCache();
+        }
+
+        @JavascriptInterface
+        public void prefetchTiles(String jsonUrls) {
+            if (tileCache == null) return;
+            tileCache.prefetch(jsonUrls, (done, total, failed) -> runOnUiThread(() -> {
+                if (web != null) {
+                    String js = String.format(Locale.US,
+                            "if(window.onCacheProgress)window.onCacheProgress(%d,%d,%d);",
+                            done, total, failed);
+                    web.evaluateJavascript(js, null);
+                }
+            }));
+        }
+
+        @JavascriptInterface
+        public boolean hasBluetoothPermission() {
+            return obd != null && obd.hasBluetoothPermission();
+        }
+
+        @JavascriptInterface
+        public void requestBluetoothPermission() {
+            if (Build.VERSION.SDK_INT >= 31) {
+                runOnUiThread(() -> requestPermissions(
+                        new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BT));
+            }
+        }
+
+        @JavascriptInterface
+        public String getPairedBluetoothDevices() {
+            return obd != null ? obd.getPairedDevicesJson() : "[]";
+        }
+
+        @JavascriptInterface
+        public void connectObd(String address) {
+            if (obd != null) obd.connect(address);
+        }
+
+        @JavascriptInterface
+        public void disconnectObd() {
+            if (obd != null) obd.disconnect();
+        }
+
+        @JavascriptInterface
+        public boolean isObdConnected() {
+            return obd != null && obd.isConnected();
         }
     }
 
@@ -168,22 +268,27 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
-        if (code == REQ_LOC) {
-            boolean granted = false;
-            if (results != null) {
-                for (int r : results) {
-                    if (r == PackageManager.PERMISSION_GRANTED) {
-                        granted = true;
-                        break;
-                    }
+        boolean granted = false;
+        if (results != null) {
+            for (int r : results) {
+                if (r == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                    break;
                 }
             }
+        }
+        if (code == REQ_LOC) {
             if (granted) {
                 startGps();
             } else {
                 Toast.makeText(this, "تم رفض صلاحية الموقع — سيتم استخدام السرعة التجريبية",
                         Toast.LENGTH_LONG).show();
             }
+        } else if (code == REQ_BT && web != null) {
+            String msg = granted ? "تم منح صلاحية البلوتوث" : "تم رفض صلاحية البلوتوث";
+            String state = granted ? "permission_granted" : "error";
+            web.evaluateJavascript("if(window.onObdStatus)window.onObdStatus("
+                    + JSONObject.quote(state) + "," + JSONObject.quote(msg) + ");", null);
         }
     }
 
@@ -264,6 +369,8 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onDestroy() {
         stopGps();
+        if (obd != null) obd.disconnect();
+        if (tileCache != null) tileCache.shutdown();
         if (fileCallback != null) {
             fileCallback.onReceiveValue(null);
             fileCallback = null;

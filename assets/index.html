@@ -364,6 +364,71 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
   max-width:340px;text-align:right;
 }
 
+/* ---- Home OBD mini telemetry pill ---- */
+#obdMini{display:none;padding:7px 9px;gap:4px;text-align:center}
+#obdMini.show{display:flex;justify-content:space-between}
+#obdMini div{flex:1}
+#obdMini b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--accent)}
+#obdMini span{font-size:10px;color:var(--muted)}
+
+/* ---- map offline cache UI ---- */
+#mapCacheRow{display:flex;gap:6px;margin-top:8px;align-items:center}
+#mapCacheRow button{min-height:38px;padding:6px 10px;font-size:13px;flex:1}
+#mapCacheStats{font-size:11.5px;color:var(--muted);margin-top:5px}
+#mapOfflineBar{
+  display:none;height:5px;border-radius:99px;overflow:hidden;
+  background:var(--ghost-bg);margin-top:6px;
+}
+#mapOfflineBar.show{display:block}
+#mapOfflineFill{height:100%;width:0%;background:var(--accent);transition:width .2s}
+#mapOfflineBadge{
+  display:none;font-size:11px;font-weight:700;color:#fff;
+  background:#b45309;padding:2px 8px;border-radius:999px;margin-top:4px;
+}
+#mapOfflineBadge.show{display:inline-block}
+
+/* ---- OBD-II screen ---- */
+.obdBar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  margin-bottom:12px;
+}
+.obdBar select{flex:1;min-width:190px;max-width:340px}
+.obdBar button{min-height:44px;padding:8px 14px;font-size:14.5px}
+.obdStatus{
+  display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;
+  padding:6px 12px;border-radius:999px;background:var(--ghost-bg);border:1px solid var(--panel-border);
+}
+.obdDot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.obdDot.connected{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.obdDot.connecting{background:var(--warn);animation:pulseAlert .7s infinite alternate}
+.obdDot.sim{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.obdDot.error{background:var(--danger)}
+.obdGrid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+}
+.obdCard{
+  background:var(--panel);border:1px solid var(--panel-border);border-radius:16px;
+  padding:13px 15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;
+}
+.obdCard .obdLabel{font-size:13.5px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.obdCard .obdLabel span:last-child{direction:ltr;unicode-bidi:isolate}
+.obdCard .obdVal{
+  font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;
+  color:var(--text);direction:ltr;text-align:right;white-space:nowrap;
+}
+.obdCard .obdVal small{font-size:15px;font-weight:600;color:var(--muted);margin-left:3px;margin-right:0}
+.obdCard.warn{border-color:var(--warn)}
+.obdCard.warn .obdVal{color:var(--warn)}
+.obdCard.danger{border-color:var(--danger)}
+.obdCard.danger .obdVal{color:var(--danger)}
+.obdCard.ok .obdVal{color:var(--ok)}
+.obdMeter{height:10px;border-radius:99px;background:var(--ghost-bg);overflow:hidden;margin-top:4px}
+.obdFill{height:100%;width:0%;border-radius:99px;background:var(--accent);transition:width .25s ease,background .2s}
+.obdFill.red{background:var(--danger)}
+.obdFill.ok{background:var(--ok)}
+.obdFill.warn{background:var(--warn)}
+.obdFill.cool{background:#38bdf8}
+
 /* ---- responsive ---- */
 @media (max-height:620px){
   #duaText{max-height:84px;font-size:12.5px;line-height:1.68}
@@ -375,6 +440,7 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
   #rightStack{width:210px}
   #leftStack{width:130px}
   .settingsGrid,.musicLayout,.doorsLayout{grid-template-columns:1fr}
+  .obdGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .statsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
@@ -485,6 +551,11 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
       <div><b id="miniDist">0.0</b><span>كم</span></div>
       <div><b id="miniTime">00:00</b><span>الوقت</span></div>
     </div>
+    <div class="card" id="obdMini" title="اضغط لفتح شاشة OBD-II">
+      <div><b id="miniRpm">0</b><span>RPM</span></div>
+      <div><b id="miniTemp">—</b><span>°م</span></div>
+      <div><b id="miniVolt">—</b><span>V</span></div>
+    </div>
     <div class="card" id="homeDoorAlert">⚠ باب مفتوح</div>
   </div>
 
@@ -536,11 +607,18 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
     <div class="card" id="mapInfo">
       <div id="mapPos">لا يوجد موقع GPS بعد — الرياض (تجريبي)</div>
       <div id="mapStatus">مستوى التقريب: 15 · المتابعة: مفعّلة</div>
+      <div id="mapOfflineBadge">وضع عدم الاتصال — يتم العرض من الكاش</div>
       <div class="row">
         <button id="mapCenter" type="button" style="flex:1">توسيط موقعي</button>
         <button class="ghost" id="zoomIn" type="button" style="min-width:52px">+</button>
         <button class="ghost" id="zoomOut" type="button" style="min-width:52px">−</button>
       </div>
+      <div id="mapCacheRow">
+        <button class="ghost" id="cacheSaveBtn" type="button">⬇ حفظ المنطقة</button>
+        <button class="ghost" id="cacheClearBtn" type="button" style="flex:0 0 auto">مسح الكاش</button>
+      </div>
+      <div id="mapOfflineBar"><div id="mapOfflineFill"></div></div>
+      <div id="mapCacheStats">التخزين المحلي: 0 بلاطة</div>
     </div>
   </div>
 </section>
@@ -643,11 +721,60 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
   </div>
 </section>
 
+<!-- OBD-II SCREEN -->
+<section class="screen" id="scr-obd">
+  <div class="screenHeader">
+    <h2>بيانات السيارة (OBD-II)</h2>
+    <span class="obdStatus"><span class="obdDot" id="obdDot"></span><span id="obdStatusText">غير متصل</span></span>
+  </div>
+  <div class="secCard" style="margin-bottom:12px">
+    <div class="obdBar" style="margin-bottom:0">
+      <select id="obdDevices"><option value="">— اختر جهاز ELM327 —</option></select>
+      <button class="ghost" id="obdRefreshBtn" type="button">تحديث الأجهزة</button>
+      <button id="obdConnectBtn" type="button">اتصال</button>
+      <button class="ghost" id="obdSimBtn" type="button">محاكاة تجريبية</button>
+    </div>
+    <p class="note" id="obdHint" style="margin-top:8px">يتصل بمحول Bluetooth Classic ELM327 المقترن بهاتف أو شاشة السيارة (يعمل تلقائياً كمصدر أساسي للسرعة داخل الأنفاق عند غياب GPS).</p>
+  </div>
+  <div class="obdGrid">
+    <div class="obdCard" id="obdCardRpm">
+      <div class="obdLabel"><span>دورة المحرك</span><span>RPM</span></div>
+      <div class="obdVal"><span id="obdRpm">—</span></div>
+      <div class="obdMeter"><div class="obdFill" id="barRpm"></div></div>
+    </div>
+    <div class="obdCard" id="obdCardCoolant">
+      <div class="obdLabel"><span>حرارة المحرك</span><span>°C</span></div>
+      <div class="obdVal"><span id="obdCoolant">—</span><small>°م</small></div>
+      <div class="obdMeter"><div class="obdFill ok" id="barCoolant"></div></div>
+    </div>
+    <div class="obdCard" id="obdCardVolt">
+      <div class="obdLabel"><span>جهد البطارية</span><span>V</span></div>
+      <div class="obdVal"><span id="obdVolt">—</span><small>V</small></div>
+      <div class="obdMeter"><div class="obdFill ok" id="barVolt"></div></div>
+    </div>
+    <div class="obdCard" id="obdCardFuel">
+      <div class="obdLabel"><span>مستوى الوقود</span><span>%</span></div>
+      <div class="obdVal"><span id="obdFuel">—</span><small>%</small></div>
+      <div class="obdMeter"><div class="obdFill ok" id="barFuel"></div></div>
+    </div>
+    <div class="obdCard" id="obdCardLoad">
+      <div class="obdLabel"><span>حمولة المحرك / الخانق</span><span id="obdThrottleTxt">خانق: —%</span></div>
+      <div class="obdVal"><span id="obdLoad">—</span><small>%</small></div>
+      <div class="obdMeter"><div class="obdFill" id="barLoad"></div></div>
+    </div>
+    <div class="obdCard" id="obdCardIat">
+      <div class="obdLabel"><span>حرارة سحب الهواء</span><span>IAT</span></div>
+      <div class="obdVal"><span id="obdIat">—</span><small>°م</small></div>
+      <div class="obdMeter"><div class="obdFill cool" id="barIat"></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- SETTINGS SCREEN -->
 <section class="screen" id="scr-settings">
   <div class="screenHeader">
     <h2>الإعدادات وكمبيوتر الرحلة</h2>
-    <span class="note" style="margin:0">سبورتاجي v8.0</span>
+    <span class="note" style="margin:0">سبورتاجي v9.0</span>
   </div>
   <div class="settingsGrid">
     <div class="secCard">
@@ -709,7 +836,7 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
     </div>
 
     <div class="secCard settingsFull">
-      <p class="note" style="margin-top:0">سبورتاجي الإصدار الثامن: لوحة قيادة متكاملة لكيا سبورتاج 2015. يستخدم التطبيق صورك وأصواتك المحلية (`car-rear.png`, `bg-city.jpg`, `road.jpg`, `audio/*.mp3`) تلقائياً عند وجودها، كما يضم بدائل رسومية وصوتية مدمجة (أفق الرياض، طريق منظور، هيكل سبورتاج من الخلف، ونغمات تنبيه) لتعمل الواجهة بكامل جمالها في جميع الحالات.</p>
+      <p class="note" style="margin-top:0">سبورتاجي الإصدار التاسع: لوحة قيادة متكاملة لكيا سبورتاج 2015 مع تخزين بلاطات الخريطة دون اتصال ودعم ربط محول OBD-II عبر البلوتوث (ELM327). يستخدم التطبيق صورك وأصواتك المحلية (`car-rear.png`, `bg-city.jpg`, `road.jpg`, `audio/*.mp3`) تلقائياً عند وجودها، كما يضم بدائل رسومية وصوتية مدمجة.</p>
       <p class="note">حقوق الصور المرجعية عند إضافتها محلياً: أفق الرياض بعدسة B.alotaby عبر ويكيميديا كومنز (CC BY-SA 4.0)، وصور الأسفلت والخطوط من Pexels بعدسة Plato Terentev وJan van der Wolf.</p>
     </div>
   </div>
@@ -718,6 +845,7 @@ body[data-theme=light] #mapBox{background:#dbe5dc}
 <nav id="nav">
   <button data-scr="" class="active"><span>الرئيسية</span></button>
   <button data-scr="scr-map"><span>الخريطة</span></button>
+  <button data-scr="scr-obd"><span>السيارة</span></button>
   <button data-scr="scr-music"><span>الموسيقى</span></button>
   <button data-scr="scr-doors" id="navDoorsBtn"><span>الأبواب</span><span class="navBadge"></span></button>
   <button data-scr="scr-settings"><span>الإعدادات</span></button>
@@ -1325,10 +1453,11 @@ function frame(t){
   if(document.hidden){lastT=t;return;}
   var dt=lastT?Math.min(0.1,(t-lastT)/1000):0.016;lastT=t;
 
+  var obdFresh=window.__obdSpeed!==null&&window.__obdSpeed!==undefined&&(Date.now()-(window.__obdAt||0)<4000);
   var gpsFresh=gpsSpeed!==null&&(Date.now()-gpsAt<6000);
-  targetSpeed=gpsFresh?gpsSpeed:parseFloat($("demoSpeed").value)||0;
-  $("speedSrc").textContent=gpsFresh?"GPS حقيقي":"تجريبي — لا إشارة GPS";
-  $("gpsDot").className="gpsDot"+(gpsFresh?" live":"");
+  targetSpeed=obdFresh?window.__obdSpeed:(gpsFresh?gpsSpeed:parseFloat($("demoSpeed").value)||0);
+  $("speedSrc").textContent=obdFresh?(window.__obdSim?"OBD محاكاة":"OBD-II حقيقي"):(gpsFresh?"GPS حقيقي":"تجريبي — لا إشارة GPS");
+  $("gpsDot").className="gpsDot"+((obdFresh||gpsFresh)?" live":"");
 
   /* smooth accel/decel */
   var diff=targetSpeed-shownSpeed,step=(diff>0?28:50)*dt;
@@ -1695,7 +1824,8 @@ function drawTiles(){
       img=document.createElement("img");
       img.alt="";img.draggable=false;
       img.src="https://tile.openstreetmap.org/"+zoom+"/"+tx+"/"+y+".png";
-      img.onerror=function(){this.style.opacity="0";};
+      img.onerror=function(){this.style.opacity="0";if(window.onTileFail)window.onTileFail();};
+      img.onload=function(){this.style.opacity="1";if(window.onTileLoad)window.onTileLoad();};
       tilesEl.appendChild(img);
       tileCache[key]=img;
     }
@@ -1754,6 +1884,304 @@ window.addEventListener("keydown",function(e){
   else if(e.key==="m"||e.key==="M")window.showScreen("scr-map");
   else if(e.key==="h"||e.key==="H"||e.key==="Escape")window.showScreen("");
 });
+/* ---- offline map tile cache (native Android disk cache + browser status fallback) ---- */
+(function(){
+  var native=window.SportagyNative||null;
+  var failStreak=0,loadTimer=null,prefetching=false;
+  var webCachedKeys={};
+  try{webCachedKeys=JSON.parse(localStorage.getItem("sportagy_tile_keys")||"{}");}catch(e){webCachedKeys={};}
+
+  function fmtBytes(b){
+    if(b<1024)return b+" B";
+    if(b<1048576)return (b/1024).toFixed(0)+" KB";
+    return (b/1048576).toFixed(1)+" MB";
+  }
+  function refreshCacheStats(){
+    if(native&&native.getTileCacheStats){
+      try{
+        var s=JSON.parse(native.getTileCacheStats());
+        $("mapCacheStats").textContent="التخزين المحلي: "+s.count+" بلاطة ("+fmtBytes(s.bytes)+")";
+        return;
+      }catch(e){}
+    }
+    var n=Object.keys(webCachedKeys).length;
+    $("mapCacheStats").textContent="وضع المتصفح (التخزين الفعلي على أندرويد): "+n+" بلاطة مرئية";
+  }
+  window.refreshCacheStats=refreshCacheStats;
+
+  window.onTileFail=function(){
+    failStreak++;
+    if(failStreak>=2)$("mapOfflineBadge").classList.add("show");
+  };
+  window.onTileLoad=function(){
+    failStreak=0;
+    $("mapOfflineBadge").classList.remove("show");
+    if(!native){
+      var imgs=document.querySelectorAll("#tiles img");
+      for(var i=0;i<imgs.length;i++){
+        var src=imgs[i].getAttribute("src");
+        if(src)webCachedKeys[src]=1;
+      }
+      try{localStorage.setItem("sportagy_tile_keys",JSON.stringify(webCachedKeys));}catch(e){}
+    }
+    clearTimeout(loadTimer);
+    loadTimer=setTimeout(refreshCacheStats,800);
+  };
+  window.onCacheProgress=function(done,total,failed){
+    var bar=$("mapOfflineBar"),fill=$("mapOfflineFill");
+    bar.classList.add("show");
+    var pct=total>0?Math.round(done/total*100):100;
+    fill.style.width=pct+"%";
+    $("mapCacheStats").textContent="جاري حفظ الخريطة: "+done+"/"+total+(failed?" (فشل "+failed+")":"");
+    if(done>=total){
+      prefetching=false;
+      $("cacheSaveBtn").disabled=false;
+      setTimeout(function(){bar.classList.remove("show");fill.style.width="0%";refreshCacheStats();},1200);
+      toast(failed?"اكتمل الحفظ الجزئي ("+failed+" بلاطة فشلت)":"تم حفظ المنطقة للعمل دون اتصال ✓");
+    }
+  };
+
+  function collectAreaTileUrls(){
+    var urls=[],seen={},maxZoom=Math.min(17,zoom+1);
+    var zLevels=[zoom];
+    if(maxZoom>zoom)zLevels.push(maxZoom);
+    zLevels.forEach(function(z){
+      var c=tileXY(centerLat,centerLon,z);
+      var cx=Math.floor(c[0]),cy=Math.floor(c[1]),max=Math.pow(2,z);
+      var rad=(z===zoom)?2:2; /* 5x5 = 25 per zoom -> 50 total (polite to OSM) */
+      for(var dx=-rad;dx<=rad;dx++)for(var dy=-rad;dy<=rad;dy++){
+        var y=cy+dy;if(y<0||y>=max)continue;
+        var tx=((cx+dx)%max+max)%max;
+        var u="https://tile.openstreetmap.org/"+z+"/"+tx+"/"+y+".png";
+        if(!seen[u]){seen[u]=1;urls.push(u);}
+      }
+    });
+    return urls.slice(0,100);
+  }
+
+  $("cacheSaveBtn").addEventListener("click",function(){
+    if(prefetching)return;
+    var urls=collectAreaTileUrls();
+    if(native&&native.prefetchTiles){
+      prefetching=true;
+      this.disabled=true;
+      $("mapOfflineBar").classList.add("show");
+      native.prefetchTiles(JSON.stringify(urls));
+      toast("جاري تنزيل "+urls.length+" بلاطة للعمل دون اتصال...");
+    }else{
+      /* Browser preview fallback */
+      urls.forEach(function(u){webCachedKeys[u]=1;});
+      try{localStorage.setItem("sportagy_tile_keys",JSON.stringify(webCachedKeys));}catch(e){}
+      refreshCacheStats();
+      toast("على تطبيق أندرويد سيتم تنزيل "+urls.length+" بلاطة في ذاكرة الجهاز");
+    }
+  });
+  $("cacheClearBtn").addEventListener("click",function(){
+    if(native&&native.clearTileCache){
+      native.clearTileCache();
+    }
+    webCachedKeys={};
+    try{localStorage.removeItem("sportagy_tile_keys");}catch(e){}
+    refreshCacheStats();
+    toast("تم مسح كاش الخريطة");
+  });
+  refreshCacheStats();
+})();
+
+/* ---- OBD-II Bluetooth ELM327 telemetry & realistic simulator ---- */
+(function(){
+  var native=window.SportagyNative||null;
+  var obdState="disconnected",simTimer=null,simTick=0,lastHeatAlert=0,lastVoltAlert=0;
+  window.__obdSpeed=null;
+  window.__obdAt=0;
+  window.__obdSim=false;
+
+  /* Parse helper exposed for testing & diagnostics */
+  window.parseObdResponse=function(pid,raw){
+    if(!raw)return null;
+    var s=String(raw).toUpperCase().replace(/\s+/g,"");
+    if(pid==="010D"){
+      var i=s.indexOf("410D");return (i>=0&&s.length>=i+6)?parseInt(s.slice(i+4,i+6),16):null;
+    }
+    if(pid==="010C"){
+      var j=s.indexOf("410C");
+      return (j>=0&&s.length>=j+8)?Math.round((parseInt(s.slice(j+4,j+6),16)*256+parseInt(s.slice(j+6,j+8),16))/4):null;
+    }
+    if(pid==="0105"||pid==="010F"){
+      var p="41"+pid.slice(2),k=s.indexOf(p);
+      return (k>=0&&s.length>=k+6)?(parseInt(s.slice(k+4,k+6),16)-40):null;
+    }
+    if(pid==="012F"||pid==="0104"||pid==="0111"){
+      var p2="41"+pid.slice(2),m=s.indexOf(p2);
+      return (m>=0&&s.length>=m+6)?Math.round((parseInt(s.slice(m+4,m+6),16)*1000)/255)/10:null;
+    }
+    if(pid==="ATRV"){
+      var c=s.replace("ATRV","").replace(/V/g,"").replace(/[^0-9.]/g,"");
+      return c?parseFloat(c):null;
+    }
+    return null;
+  };
+
+  function setStatus(state,msg){
+    obdState=state;
+    var dot=$("obdDot"),txt=$("obdStatusText"),btn=$("obdConnectBtn");
+    dot.className="obdDot"+(state==="connected"?" connected":state==="connecting"?" connecting":state==="sim"?" sim":state==="error"?" error":"");
+    txt.textContent=msg||state;
+    if(state==="connected"){btn.textContent="قطع الاتصال";btn.classList.add("danger");}
+    else{btn.textContent="اتصال";btn.classList.remove("danger");}
+    var showMini=(state==="connected"||state==="sim");
+    $("obdMini").classList.toggle("show",showMini);
+    if(state==="disconnected"||state==="error"){
+      if(!simTimer){window.__obdSpeed=null;window.__obdSim=false;}
+    }
+  }
+  window.onObdStatus=function(state,msg){
+    if(state==="permission_granted"){loadPairedDevices();}
+    setStatus(state,msg);
+    if(msg)toast(msg);
+  };
+
+  function setCardState(id,cls){
+    var el=$(id);if(!el)return;
+    el.classList.remove("warn","danger","ok");
+    if(cls)el.classList.add(cls);
+  }
+
+  window.onObdData=function(d){
+    if(!d)return;
+    window.__obdAt=Date.now();
+    if(typeof d.speed==="number"&&d.speed>=0)window.__obdSpeed=d.speed;
+    if(typeof d.rpm==="number"){
+      $("obdRpm").textContent=Math.round(d.rpm);
+      $("miniRpm").textContent=Math.round(d.rpm);
+      var rp=Math.min(100,Math.max(0,d.rpm/7000*100));
+      $("barRpm").style.width=rp.toFixed(1)+"%";
+      $("barRpm").className="obdFill"+(d.rpm>=6000?" red":d.rpm>=4500?" warn":"");
+      setCardState("obdCardRpm",d.rpm>=6000?"danger":d.rpm>=4500?"warn":"");
+    }
+    if(typeof d.coolant==="number"){
+      $("obdCoolant").textContent=Math.round(d.coolant);
+      $("miniTemp").textContent=Math.round(d.coolant);
+      $("barCoolant").style.width=Math.min(100,Math.max(0,(d.coolant-20)/110*100)).toFixed(1)+"%";
+      var hot=d.coolant>=105,warm=d.coolant>=100,cold=d.coolant<60;
+      $("barCoolant").className="obdFill"+(hot?" red":warm?" warn":cold?" cool":" ok");
+      setCardState("obdCardCoolant",hot?"danger":warm?"warn":"ok");
+      if(d.coolant>=108&&Date.now()-lastHeatAlert>30000){
+        lastHeatAlert=Date.now();beepChime("overspeed");toast("⚠ تحذير: حرارة المحرك مرتفعة ("+d.coolant+"°م)");
+      }
+    }
+    if(typeof d.voltage==="number"){
+      $("obdVolt").textContent=d.voltage.toFixed(1);
+      $("miniVolt").textContent=d.voltage.toFixed(1);
+      $("barVolt").style.width=Math.min(100,Math.max(0,(d.voltage-10)/6*100)).toFixed(1)+"%";
+      var lowV=d.voltage<11.8,highV=d.voltage>15.0;
+      $("barVolt").className="obdFill"+((lowV||highV)?" red":" ok");
+      setCardState("obdCardVolt",(lowV||highV)?"danger":"ok");
+      if(d.voltage<11.4&&Date.now()-lastVoltAlert>30000){
+        lastVoltAlert=Date.now();beepChime("trunk");toast("⚠ تحذير: جهد البطارية منخفض ("+d.voltage.toFixed(1)+"V)");
+      }
+    }
+    if(typeof d.fuel==="number"){
+      $("obdFuel").textContent=Math.round(d.fuel);
+      $("barFuel").style.width=Math.min(100,Math.max(0,d.fuel)).toFixed(1)+"%";
+      $("barFuel").className="obdFill"+(d.fuel<15?" red":d.fuel<25?" warn":" ok");
+      setCardState("obdCardFuel",d.fuel<15?"danger":d.fuel<25?"warn":"ok");
+    }
+    if(typeof d.load==="number"){
+      $("obdLoad").textContent=Math.round(d.load);
+      $("barLoad").style.width=Math.min(100,Math.max(0,d.load)).toFixed(1)+"%";
+    }
+    if(typeof d.throttle==="number"){
+      $("obdThrottleTxt").textContent="خانق: "+Math.round(d.throttle)+"%";
+    }
+    if(typeof d.iat==="number"){
+      $("obdIat").textContent=Math.round(d.iat);
+      $("barIat").style.width=Math.min(100,Math.max(0,(d.iat+10)/80*100)).toFixed(1)+"%";
+    }
+  };
+
+  function loadPairedDevices(){
+    var sel=$("obdDevices");
+    sel.innerHTML='<option value="">— اختر جهاز ELM327 —</option>';
+    if(!native){
+      $("obdHint").textContent="يعمل الاتصال الحقيقي عبر البلوتوث داخل تطبيق أندرويد. يمكنك الضغط على «محاكاة تجريبية» لتجربة البيانات الحية الآن.";
+      return;
+    }
+    if(native.hasBluetoothPermission&&!native.hasBluetoothPermission()){
+      native.requestBluetoothPermission();
+      return;
+    }
+    try{
+      var list=JSON.parse(native.getPairedBluetoothDevices()||"[]");
+      list.forEach(function(dev){
+        var opt=document.createElement("option");
+        opt.value=dev.address;
+        opt.textContent=dev.name+" ("+dev.address+")";
+        if(settings.obdAddr&&dev.address===settings.obdAddr)opt.selected=true;
+        sel.appendChild(opt);
+      });
+      if(!list.length)toast("لا توجد أجهزة بلوتوث مقترنة — اقترن بقطعة ELM327 من إعدادات الشاشة أولاً");
+    }catch(e){}
+  }
+
+  function stopSim(){
+    if(simTimer){clearInterval(simTimer);simTimer=null;}
+    window.__obdSim=false;
+    $("obdSimBtn").textContent="محاكاة تجريبية";
+    $("obdSimBtn").classList.remove("active-pill");
+    if(obdState==="sim"){
+      window.__obdSpeed=null;
+      setStatus("disconnected","غير متصل");
+    }
+  }
+  function startSim(){
+    stopSim();
+    if(native&&native.disconnectObd)native.disconnectObd();
+    window.__obdSim=true;
+    simTick=0;
+    setStatus("sim","محاكاة OBD-II مفعّلة");
+    $("obdSimBtn").textContent="إيقاف المحاكاة";
+    $("obdSimBtn").classList.add("active-pill");
+    function tick(){
+      simTick++;
+      var spd=Math.round(52+34*Math.sin(simTick*0.18));
+      var rpm=Math.round(1150+spd*24+120*Math.sin(simTick*0.45));
+      window.onObdData({
+        speed:spd,
+        rpm:rpm,
+        coolant:Math.round(88+4*Math.sin(simTick*0.07)),
+        voltage:Math.round((13.9+0.25*Math.sin(simTick*0.12))*10)/10,
+        fuel:Math.max(12,Math.round(68-simTick*0.02)),
+        load:Math.round(28+spd*0.38+6*Math.cos(simTick*0.3)),
+        throttle:Math.round(14+spd*0.32),
+        iat:Math.round(36+3*Math.sin(simTick*0.05)),
+        source:"sim"
+      });
+    }
+    tick();
+    simTimer=setInterval(tick,650);
+  }
+
+  $("obdRefreshBtn").addEventListener("click",loadPairedDevices);
+  $("obdConnectBtn").addEventListener("click",function(){
+    if(obdState==="connected"){
+      if(native&&native.disconnectObd)native.disconnectObd();
+      setStatus("disconnected","تم قطع الاتصال");
+      return;
+    }
+    stopSim();
+    if(!native){toast("اتصال البلوتوث متاح في تطبيق أندرويد — استخدم المحاكاة للتجربة");return;}
+    var addr=$("obdDevices").value;
+    if(!addr){toast("اختر جهاز ELM327 أولاً");return;}
+    settings.obdAddr=addr;save();
+    native.connectObd(addr);
+  });
+  $("obdSimBtn").addEventListener("click",function(){
+    if(simTimer)stopSim();else startSim();
+  });
+  $("obdMini").addEventListener("click",function(){window.showScreen("scr-obd");});
+  loadPairedDevices();
+})();
 </script>
 </body>
 </html>

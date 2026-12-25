@@ -29,12 +29,12 @@ if [ -z "$BT" ] || [ ! -d "$BT" ] || [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
 fi
 
 OUT="$APP/build"
-APK_OUT="${APK_OUT:-$OUT/sportagy-v8.apk}"
+APK_OUT="${APK_OUT:-$OUT/sportagy-v9.apk}"
 rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/dex"
 
-# 1. compile java (always works, even without binary res/)
-javac -encoding UTF-8 --release 8 -cp "$JAR" -d "$OUT/classes" \
-  "$APP/src/com/azez/sportagy/MainActivity.java"
+# 1. compile all java sources (always works, even without binary res/)
+JAVA_SOURCES=$(find "$APP/src" -name '*.java')
+javac -encoding UTF-8 --release 8 -cp "$JAR" -d "$OUT/classes" $JAVA_SOURCES
 
 # 2. dex
 "$BT/d8" --lib "$JAR" --min-api 24 --output "$OUT/dex" \

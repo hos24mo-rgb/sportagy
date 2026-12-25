@@ -24,7 +24,7 @@ async def main():
         tree = ET.parse(REPO / "AndroidManifest.xml")
         root = tree.getroot()
         ver = root.attrib.get("{http://schemas.android.com/apk/res/android}versionName")
-        check("manifest valid XML (v8.0)", ver == "8.0")
+        check("manifest valid XML (v9.0)", ver == "9.0")
     except Exception as e:
         check(f"manifest valid XML ({e})", False)
 
@@ -140,12 +140,12 @@ async def main():
         await page.wait_for_timeout(200)
 
         # 11. Screen navigation & controls
-        for scr in ("scr-map", "scr-music", "scr-doors", "scr-settings"):
+        for scr in ("scr-map", "scr-obd", "scr-music", "scr-doors", "scr-settings"):
             await page.click(f'#nav button[data-scr="{scr}"]')
             await page.wait_for_timeout(300)
             check("open " + scr, await page.evaluate(f"document.getElementById('{scr}').classList.contains('open')"))
 
-        # Map controls & smooth drag
+        # Map controls, smooth drag & offline cache UI
         await page.click('#nav button[data-scr="scr-map"]')
         await page.wait_for_timeout(300)
         for bid in ("zoomIn", "zoomOut", "mapCenter"):
@@ -158,7 +158,40 @@ async def main():
         await page.mouse.up()
         await page.wait_for_timeout(200)
         check("map drag switches to free mode", await page.evaluate("document.getElementById('mapStatus').textContent.includes('حرّة')"))
-        await page.screenshot(path=str(OUT / "sportagy-v8-map.png"))
+        await page.click("#cacheSaveBtn")
+        await page.wait_for_timeout(200)
+        check("map cache stats populated", await page.evaluate("document.getElementById('mapCacheStats').textContent.includes('بلاطة')"))
+        await page.screenshot(path=str(OUT / "sportagy-v9-map.png"))
+        await page.click("#cacheClearBtn")
+        await page.wait_for_timeout(150)
+
+        # OBD-II ELM327 PID parser + simulator + alerts + home mini pill
+        await page.click('#nav button[data-scr="scr-obd"]')
+        await page.wait_for_timeout(250)
+        parse_ok = await page.evaluate("""() => {
+            return window.parseObdResponse('010D', '41 0D 4B') === 75 &&
+                   window.parseObdResponse('010C', '41 0C 1A F8') === 1726 &&
+                   window.parseObdResponse('0105', '41 05 82') === 90 &&
+                   window.parseObdResponse('010F', '41 0F 46') === 30 &&
+                   window.parseObdResponse('ATRV', '14.1V') === 14.1;
+        }""")
+        check("OBD-II ELM327 PID parser accurate", parse_ok)
+        await page.click("#obdSimBtn")
+        await page.wait_for_timeout(900)
+        check("OBD-II sim activates live RPM", await page.evaluate("parseInt(document.getElementById('obdRpm').textContent, 10) > 500"))
+        check("OBD-II mini pill visible on home", await page.evaluate("document.getElementById('obdMini').classList.contains('show')"))
+        await page.screenshot(path=str(OUT / "sportagy-v9-obd.png"))
+        await page.click('#nav button[data-scr=""]')
+        await page.wait_for_timeout(300)
+        check("OBD speed overrides demo", await page.evaluate("document.getElementById('speedSrc').textContent.includes('OBD')"))
+        await page.screenshot(path=str(OUT / "sportagy-v9-home-obd.png"))
+        # Stop sim and test overheat danger card
+        await page.click('#nav button[data-scr="scr-obd"]')
+        await page.click("#obdSimBtn")
+        await page.evaluate("window.onObdData({coolant: 110, voltage: 11.1, fuel: 10})")
+        check("OBD overheat danger state", await page.evaluate("document.getElementById('obdCardCoolant').classList.contains('danger')"))
+        check("OBD low voltage danger state", await page.evaluate("document.getElementById('obdCardVolt').classList.contains('danger')"))
+        check("OBD low fuel danger state", await page.evaluate("document.getElementById('obdCardFuel').classList.contains('danger')"))
 
         # Music controls
         await page.click('#nav button[data-scr="scr-music"]')
