@@ -3,164 +3,743 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>سبورتاجي</title>
+<title>سبورتاجي — لوحة كيا سبورتاج 2015</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:root{--accent:#f5b942;--panel:rgba(10,14,24,.78);--text:#fff;--muted:#c9d4e6;--danger:#ff4d4d}
-body[data-theme=gold]{--accent:#f5b942}body[data-theme=blue]{--accent:#35b6ff}
-body[data-theme=red]{--accent:#ff5252}body[data-theme=teal]{--accent:#2ee6c8}
-body[data-theme=light]{--accent:#b7791f;--panel:rgba(255,255,255,.9);--text:#14202e;--muted:#44566b}
-html,body{height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:#0a0f18}
-#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#stage{position:fixed;inset:0;pointer-events:none}
-#gauge text{paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:5px}
-#gauge{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:min(49vw,500px);height:auto;filter:drop-shadow(0 0 14px rgba(0,0,0,.45))}
-#carWrap{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:min(18.5vw,190px);pointer-events:none}
-#carImg{display:block;width:100%;filter:drop-shadow(0 14px 12px rgba(0,0,0,.55))}
-.brake{position:absolute;top:47%;width:17%;height:11%;border-radius:50%;opacity:0;pointer-events:none;
- background:radial-gradient(ellipse,rgba(255,45,35,.95),rgba(255,45,35,0) 70%)}
-#brakeL{left:4%}#brakeR{right:4%}
-#speedNum{position:absolute;left:50%;bottom:11%;z-index:5;transform:translateX(-50%);text-align:center}
-#speedNum b{font-size:50px;line-height:1;text-shadow:0 3px 12px #000}
-#speedNum span{display:block;font-size:15px;color:var(--muted)}
-.card{position:absolute;background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:16px;
- padding:12px 14px;pointer-events:auto;z-index:10}
-#duaCard{top:10px;right:10px;width:264px}
-#duaCard h3{color:var(--accent);font-size:17px;margin-bottom:6px}
-#duaText{font-size:14.5px;line-height:1.85;max-height:150px;overflow:auto}
-#limitCard{top:10px;left:10px;text-align:center;width:132px}
-#limitCircle{width:62px;height:62px;margin:4px auto;border:8px solid #e33;border-radius:50%;background:#fff;color:#111;
- display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800}
-.demo{font-size:11px;color:#ffd166;border:1px dashed #ffd166;border-radius:8px;padding:2px 6px;display:inline-block;margin-top:4px}
-#camChip{margin-top:8px;font-size:14px}
-button{background:var(--accent);color:#141414;border:0;border-radius:12px;padding:12px 16px;min-height:52px;
- font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;pointer-events:auto}
-button.ghost{background:rgba(255,255,255,.16);color:var(--text);border:1px solid rgba(255,255,255,.35)}
-button:active{transform:scale(.96);filter:brightness(1.15)}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-#nav{position:fixed;bottom:0;left:0;right:0;height:64px;display:flex;gap:6px;padding:7px;background:rgba(5,8,14,.92);z-index:40}
-#nav button{flex:1;font-size:18px;min-height:50px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
-#nav button.active{background:var(--accent);color:#141414}
-.screen{position:fixed;inset:0;bottom:64px;background:rgba(7,11,19,.96);z-index:30;padding:18px 22px;overflow:auto;display:none}
-body[data-theme=light] .screen{background:rgba(240,244,248,.98)}
+:root{
+  --accent:#f5b942;
+  --accent-ink:#141414;
+  --accent-soft:rgba(245,185,66,.18);
+  --bg:#0a0f18;
+  --panel:rgba(12,17,28,.76);
+  --panel-solid:#101726;
+  --panel-border:rgba(255,255,255,.16);
+  --screen-bg:#080c15;
+  --nav-bg:rgba(7,11,19,.95);
+  --nav-btn-bg:rgba(255,255,255,.09);
+  --nav-btn-text:#eef2f7;
+  --ghost-bg:rgba(255,255,255,.12);
+  --ghost-border:rgba(255,255,255,.24);
+  --text:#f8fafc;
+  --muted:#b7c4d6;
+  --danger:#ff4d4d;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --demo-color:#ffd166;
+  --gauge-text:rgba(255,255,255,.92);
+  --gauge-stroke:rgba(0,0,0,.55);
+  --gauge-track:rgba(8,12,20,.42);
+  --shadow:0 12px 28px rgba(0,0,0,.42);
+  --speed-shadow:0 4px 16px rgba(0,0,0,.78);
+  --input-bg:rgba(255,255,255,.08);
+  --input-border:rgba(255,255,255,.22);
+}
+body[data-theme=gold]{--accent:#f5b942;--accent-ink:#1a1304;--accent-soft:rgba(245,185,66,.18)}
+body[data-theme=blue]{--accent:#38bdf8;--accent-ink:#061826;--accent-soft:rgba(56,189,248,.18)}
+body[data-theme=red]{--accent:#ff5252;--accent-ink:#fff;--accent-soft:rgba(255,82,82,.2)}
+body[data-theme=teal]{--accent:#2dd4bf;--accent-ink:#04201c;--accent-soft:rgba(45,212,191,.18)}
+body[data-theme=light]{
+  --accent:#b45309;
+  --accent-ink:#fff;
+  --accent-soft:rgba(180,83,9,.14);
+  --bg:#e9eef5;
+  --panel:rgba(255,255,255,.9);
+  --panel-solid:#ffffff;
+  --panel-border:rgba(15,23,42,.15);
+  --screen-bg:rgba(241,245,249,.98);
+  --nav-bg:rgba(255,255,255,.96);
+  --nav-btn-bg:rgba(15,23,42,.06);
+  --nav-btn-text:#1e293b;
+  --ghost-bg:rgba(15,23,42,.08);
+  --ghost-border:rgba(15,23,42,.2);
+  --text:#0f172a;
+  --muted:#475569;
+  --danger:#dc2626;
+  --ok:#059669;
+  --warn:#b45309;
+  --demo-color:#92400e;
+  --gauge-text:rgba(15,23,42,.92);
+  --gauge-stroke:rgba(255,255,255,.85);
+  --gauge-track:rgba(15,23,42,.18);
+  --shadow:0 10px 24px rgba(15,23,42,.14);
+  --speed-shadow:0 2px 10px rgba(255,255,255,.85);
+  --input-bg:#fff;
+  --input-border:rgba(15,23,42,.22);
+}
+
+html,body{
+  height:100%;overflow:hidden;
+  font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--text);background:var(--bg);
+  user-select:none;
+}
+#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage{position:fixed;inset:0;bottom:64px;pointer-events:none;z-index:2;transition:transform .2s}
+#dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:55;transition:opacity .15s}
+
+/* ---- speedometer gauge ---- */
+#gauge{
+  position:absolute;left:50%;top:4px;transform:translateX(-50%);
+  width:min(54vw,515px);max-height:76%;height:auto;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.38));
+}
+#gauge text{paint-order:stroke;stroke:var(--gauge-stroke);stroke-width:4.5px;stroke-linejoin:round}
+body.overspeed #gauge{filter:drop-shadow(0 0 22px rgba(255,45,32,.68))}
+
+/* ---- vehicle ---- */
+#carWrap{
+  position:absolute;left:50%;bottom:18%;
+  transform:translateX(-50%);
+  width:min(21vw,210px);
+  pointer-events:none;
+  will-change:transform;
+}
+#carImg{display:block;width:100%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.58))}
+#carSvgFallback{display:none;width:100%;height:auto;filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+#carWrap.fallback #carImg{display:none}
+#carWrap.fallback #carSvgFallback{display:block}
+.brake{
+  position:absolute;top:45%;width:18%;height:12%;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(255,48,36,.95),rgba(255,48,36,.25) 45%,rgba(255,48,36,0) 72%);
+  transition:opacity .12s linear;
+}
+#brakeL{left:6%}#brakeR{right:6%}
+
+/* ---- digital speed stack ---- */
+#speedNum{
+  position:absolute;left:50%;bottom:2.2%;z-index:6;
+  transform:translateX(-50%);
+  text-align:center;min-width:190px;
+  pointer-events:auto;
+}
+#speedVal{
+  display:block;font-size:clamp(42px,6.2vw,58px);font-weight:800;line-height:.95;
+  letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.85);
+  transition:color .18s;
+}
+body.overspeed #speedVal{color:var(--danger);animation:pulseText .75s infinite alternate}
+@keyframes pulseText{from{transform:scale(1)}to{transform:scale(1.06)}}
+.speedMeta{
+  display:inline-flex;align-items:center;gap:6px;margin-top:4px;
+  padding:3px 10px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--panel-border);
+  font-size:12.5px;color:var(--muted);backdrop-filter:blur(8px);
+}
+.gpsDot{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+.gpsDot.live{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#overspeedBadge{
+  display:none;margin-top:4px;font-size:13px;font-weight:800;
+  color:#fff;background:var(--danger);border-radius:999px;padding:2px 10px;
+}
+body.overspeed #overspeedBadge{display:inline-block}
+
+/* ---- glass cards ---- */
+.card{
+  position:absolute;background:var(--panel);
+  border:1px solid var(--panel-border);border-radius:16px;
+  padding:11px 13px;pointer-events:auto;z-index:10;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+
+/* ---- left column: speed limit, camera, trip, door alert ---- */
+#leftStack{
+  position:absolute;top:10px;left:10px;z-index:10;
+  display:flex;flex-direction:column;gap:8px;width:152px;pointer-events:none;
+}
+#leftStack .card{position:relative;width:100%}
+#limitCard{text-align:center;cursor:pointer;transition:transform .12s}
+#limitCard:active{transform:scale(.96)}
+#limitTitle{font-size:12.5px;color:var(--muted);font-weight:600}
+#limitCircle{
+  width:64px;height:64px;margin:4px auto 3px;
+  border:7px solid #e11d48;border-radius:50%;
+  background:#fff;color:#0f172a;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+#limitHint{font-size:10.5px;color:var(--muted)}
+#camChip{margin-top:6px;font-size:12.5px;font-weight:600}
+.demo{
+  font-size:10.5px;color:var(--demo-color);
+  border:1px dashed var(--demo-color);border-radius:8px;
+  padding:2px 6px;display:inline-block;margin-top:4px;font-weight:600;
+}
+#tripMini{display:flex;justify-content:space-between;gap:6px;text-align:center;padding:8px 10px}
+#tripMini div{flex:1}
+#tripMini b{display:block;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
+#tripMini span{font-size:10.5px;color:var(--muted)}
+#homeDoorAlert{
+  display:none;background:rgba(220,38,38,.92);color:#fff;
+  border-color:rgba(255,255,255,.35);text-align:center;
+  font-size:13px;font-weight:800;cursor:pointer;padding:8px 10px;
+  animation:pulseAlert .9s infinite alternate;
+}
+#homeDoorAlert.show{display:block}
+@keyframes pulseAlert{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+
+/* ---- right column: clock/compass + dua card ---- */
+#rightStack{
+  position:absolute;top:10px;right:10px;z-index:10;
+  display:flex;flex-direction:column;gap:8px;width:272px;pointer-events:none;
+}
+#rightStack .card{position:relative;width:100%}
+#clockCard{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+#clockTime{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#clockDate{font-size:11.5px;color:var(--muted)}
+#compassBox{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:56px;padding:4px 8px;border-radius:10px;
+  background:var(--accent-soft);border:1px solid var(--panel-border);
+}
+#compassDir{font-size:15px;font-weight:800;color:var(--accent);line-height:1.1}
+#compassDeg{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+#duaCard h3{
+  color:var(--accent);font-size:16px;margin-bottom:5px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+#duaState{font-size:11.5px;color:var(--muted);font-weight:600}
+#duaToggle{
+  min-height:30px;padding:3px 9px;font-size:12px;border-radius:8px;
+  background:var(--ghost-bg);color:var(--text);border:1px solid var(--ghost-border);
+}
+#duaText{font-size:13.5px;line-height:1.82;max-height:132px;overflow:auto;padding-left:4px}
+#duaCard.compact #duaText{display:none}
+#duaCard .row{margin-top:8px}
+#duaCard button{min-height:42px;padding:8px 12px;font-size:14.5px;flex:1}
+#duaCard #duaToggle{flex:0 0 auto;min-height:30px;padding:3px 9px;font-size:12px}
+
+/* ---- buttons & form controls ---- */
+button{
+  background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;
+  padding:11px 16px;min-height:48px;font-size:16px;font-weight:700;
+  cursor:pointer;font-family:inherit;pointer-events:auto;
+  transition:transform .1s,filter .15s,background .15s;
+}
+button.ghost{background:var(--ghost-bg);color:var(--text);border:1px solid var(--ghost-border)}
+button.danger{background:var(--danger);color:#fff}
+button.active-pill{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button:active{transform:scale(.96);filter:brightness(1.12)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+
+/* ---- bottom nav ---- */
+#nav{
+  position:fixed;bottom:0;left:0;right:0;height:64px;
+  display:flex;gap:6px;padding:7px 8px;
+  background:var(--nav-bg);border-top:1px solid var(--panel-border);
+  z-index:40;backdrop-filter:blur(12px);
+}
+#nav button{
+  flex:1;font-size:17px;min-height:48px;padding:6px 8px;
+  background:var(--nav-btn-bg);color:var(--nav-btn-text);
+  border:1px solid var(--panel-border);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+#nav button.active{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 3px 12px var(--accent-soft)}
+#nav .navBadge{
+  display:none;width:9px;height:9px;border-radius:50%;background:var(--danger);
+  box-shadow:0 0 8px var(--danger);
+}
+#nav button.hasAlert .navBadge{display:inline-block}
+
+/* ---- sub screens ---- */
+.screen{
+  position:fixed;inset:0;bottom:64px;
+  background:var(--screen-bg);z-index:30;
+  padding:16px 20px 22px;overflow:auto;display:none;
+}
 .screen.open{display:block}
-.screen h2{color:var(--accent);margin-bottom:12px;font-size:26px}
-.grid{display:flex;flex-wrap:wrap;gap:10px}
-.grid button{min-width:180px;padding:14px}
-label{font-size:17px;display:block;margin:14px 0 6px}
-input[type=range]{width:300px;height:36px;accent-color:var(--accent)}
-input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
-select{font-size:18px;padding:10px;border-radius:10px;font-family:inherit;min-height:50px}
-#mapBox{position:absolute;inset:64px 0 0 0;overflow:hidden;background:#dbe7d4;touch-action:none}
-#tiles{position:absolute;left:0;top:0}
-#tiles img{position:absolute;width:256px;height:256px}
-#marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;z-index:5;text-shadow:0 2px 6px #000}
-#mapInfo{position:absolute;top:72px;right:14px;z-index:6;width:300px}
-#doorSvg{width:198px;display:block;margin:0 auto}
-.doorPart{fill:#8a5a33;stroke:#2b1c10;stroke-width:2;transition:fill .2s}
-.doorPart.open{fill:#ff2d2d}
-#doorName{text-align:center;font-size:22px;font-weight:800;color:var(--danger);min-height:32px}
-#playlist{margin-top:12px;font-size:16px;line-height:2}
-#playlist div{padding:6px 10px;border-radius:8px;cursor:pointer}
-#playlist div.playing{background:rgba(255,255,255,.16);color:var(--accent)}
-.note{color:var(--muted);font-size:14px;line-height:1.8;margin-top:10px}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);color:#fff;
- padding:12px 22px;border-radius:14px;font-size:17px;z-index:60;display:none;border:1px solid var(--accent);pointer-events:none}
-@media (max-height:620px){#duaText{max-height:96px;font-size:13px}#speedNum b{font-size:46px}#carWrap{bottom:24%}}
+.screenHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.screen h2{color:var(--accent);font-size:24px;margin:0}
+.secCard{
+  background:var(--panel);border:1px solid var(--panel-border);
+  border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);
+}
+.secCard h3{color:var(--accent);font-size:17px;margin-bottom:8px}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settingsFull{grid-column:1 / -1}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.grid button{min-width:155px;padding:12px 14px;font-size:15px}
+label{font-size:15.5px;display:block;margin:10px 0 5px;color:var(--text)}
+label.inline{display:flex;align-items:center;gap:10px;cursor:pointer;margin:10px 0}
+input[type=range]{width:100%;max-width:320px;height:34px;accent-color:var(--accent)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}
+select{
+  font-size:16px;padding:9px 12px;border-radius:10px;font-family:inherit;min-height:46px;
+  background:var(--input-bg);color:var(--text);border:1px solid var(--input-border);
+  width:100%;max-width:320px;
+}
+select option{background:var(--panel-solid);color:var(--text)}
+.note{color:var(--muted);font-size:13.5px;line-height:1.75;margin-top:8px}
+
+/* ---- map screen ---- */
+#scr-map{padding:12px 16px 0;overflow:hidden}
+#mapBox{
+  position:absolute;inset:58px 0 0 0;overflow:hidden;
+  background:#1f2937;touch-action:none;cursor:grab;
+}
+body[data-theme=light] #mapBox{background:#dbe5dc}
+#mapBox:active{cursor:grabbing}
+#mapGrid{
+  position:absolute;inset:0;opacity:.22;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);
+  background-size:64px 64px;
+}
+#tiles{position:absolute;left:0;top:0;pointer-events:none}
+#tiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;transition:opacity .2s}
+#marker{
+  position:absolute;left:50%;top:50%;z-index:5;
+  transform:translate(-50%,-50%);
+  width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6));
+}
+#marker svg{width:38px;height:38px;transition:transform .25s ease}
+#mapInfo{position:absolute;top:12px;right:12px;z-index:6;width:316px}
+#mapPos{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapHudLeft{position:absolute;top:12px;left:12px;z-index:6;display:flex;gap:8px;align-items:center;pointer-events:none}
+#mapSpeedChip{
+  background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;
+  padding:8px 14px;text-align:center;backdrop-filter:blur(8px);box-shadow:var(--shadow);
+}
+#mapSpeedChip b{font-size:28px;display:block;line-height:1;font-variant-numeric:tabular-nums}
+#mapSpeedChip span{font-size:11px;color:var(--muted)}
+#mapLimitChip{
+  width:52px;height:52px;border:6px solid #e11d48;border-radius:50%;
+  background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;box-shadow:var(--shadow);
+}
+#mapStatus{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+/* ---- music screen ---- */
+.musicLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#musicFileLabel{
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;
+  background:var(--ghost-bg);color:var(--text);border:1px dashed var(--ghost-border);
+  border-radius:12px;padding:12px 16px;font-weight:700;min-height:48px;text-align:center;
+}
+#musicFiles{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.seekWrap{margin-top:12px}
+#seekBar{width:100%;max-width:none;height:30px}
+.timeRow{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#playlist{margin-top:8px;font-size:15px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+#playlist div{
+  padding:10px 12px;border-radius:10px;cursor:pointer;
+  background:var(--ghost-bg);border:1px solid transparent;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#playlist div.playing{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+
+/* ---- doors screen ---- */
+.doorsLayout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:center}
+#doorSvgWrap{display:flex;flex-direction:column;align-items:center}
+#doorSvg{width:236px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35))}
+.doorPart{fill:#9a6b43;stroke:#2b1c10;stroke-width:2.5;transition:fill .2s,filter .2s;cursor:pointer}
+.doorPart:hover{filter:brightness(1.15)}
+.doorPart.open{fill:#ff2d2d;stroke:#fff;filter:drop-shadow(0 0 10px rgba(255,45,45,.85))}
+#doorName{text-align:center;font-size:20px;font-weight:800;color:var(--ok);min-height:32px;margin-top:6px}
+#doorName.warn{color:var(--danger)}
+
+/* ---- trip stats grid ---- */
+.statsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.statBox{
+  background:var(--ghost-bg);border:1px solid var(--panel-border);
+  border-radius:12px;padding:10px;text-align:center;
+}
+.statBox b{display:block;font-size:21px;color:var(--accent);font-variant-numeric:tabular-nums}
+.statBox span{font-size:12px;color:var(--muted)}
+
+/* ---- toast (bottom-left, never blocks gauge or speed readout!) ---- */
+#toast{
+  position:fixed;bottom:76px;left:16px;
+  background:rgba(10,14,24,.94);color:#fff;
+  padding:10px 18px;border-radius:14px;font-size:15px;font-weight:600;
+  z-index:60;display:none;border:1px solid var(--accent);
+  pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  max-width:340px;text-align:right;
+}
+
+/* ---- responsive ---- */
+@media (max-height:620px){
+  #duaText{max-height:84px;font-size:12.5px;line-height:1.68}
+  #carWrap{bottom:19.5%;width:min(20vw,196px)}
+  #gauge{width:min(51vw,495px)}
+  #speedVal{font-size:48px}
+}
+@media (max-width:860px){
+  #rightStack{width:210px}
+  #leftStack{width:130px}
+  .settingsGrid,.musicLayout,.doorsLayout{grid-template-columns:1fr}
+  .statsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body data-theme="gold">
 <canvas id="scene"></canvas>
-<div id="stage">
-  <svg id="gauge" viewBox="0 0 600 355"></svg>
-  <div id="carWrap"><img id="carImg" src="car-rear.png" alt="سبورتاج 2015 من الخلف"><span class="brake" id="brakeL"></span><span class="brake" id="brakeR"></span></div>
-  <div id="speedNum"><b id="speedVal">0</b><span>كم/ساعة · <span id="speedSrc">بانتظار GPS</span></span></div>
 
-  <div class="card" id="duaCard">
-    <h3>دعاء الركوب <span id="duaState"></span></h3>
-    <div id="duaText">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.</div>
-    <div class="row"><button id="duaReplay">إعادة الدعاء</button><button class="ghost" id="duaStop">إيقاف</button></div>
+<div id="stage">
+  <svg id="gauge" viewBox="0 0 600 445" aria-label="عداد السرعة"></svg>
+
+  <div id="carWrap" class="fallback">
+    <img id="carImg" src="car-rear.png" alt="سبورتاج 2015 من الخلف">
+    <!-- Procedural rear silhouette fallback for 2015 Kia Sportage (SL facelift) -->
+    <svg id="carSvgFallback" viewBox="0 0 320 220" aria-label="كيا سبورتاج 2015">
+      <defs>
+        <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a8764c"/>
+          <stop offset="48%" stop-color="#7c5230"/>
+          <stop offset="100%" stop-color="#4e321c"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="55%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1b2638"/>
+        </linearGradient>
+        <linearGradient id="bumperGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2c303a"/>
+          <stop offset="100%" stop-color="#15181e"/>
+        </linearGradient>
+      </defs>
+      <!-- Roof rails & shark fin -->
+      <path d="M156 14 L164 14 L167 27 L153 27Z" fill="#5e3d22"/>
+      <rect x="78" y="21" width="16" height="8" rx="4" fill="#cbd5e1" opacity=".75"/>
+      <rect x="226" y="21" width="16" height="8" rx="4" fill="#cbd5e1" opacity=".75"/>
+      <!-- Tires -->
+      <rect x="26" y="148" width="44" height="62" rx="12" fill="#101318"/>
+      <rect x="250" y="148" width="44" height="62" rx="12" fill="#101318"/>
+      <rect x="31" y="156" width="34" height="44" rx="8" fill="#1e222a" opacity=".5"/>
+      <rect x="255" y="156" width="34" height="44" rx="8" fill="#1e222a" opacity=".5"/>
+      <!-- Side mirrors -->
+      <rect x="30" y="68" width="22" height="14" rx="6" fill="#6b4628"/>
+      <rect x="268" y="68" width="22" height="14" rx="6" fill="#6b4628"/>
+      <!-- Main SUV body -->
+      <path d="M74 28 Q160 18 246 28 L272 80 Q288 94 290 124 L290 168 Q290 184 268 188 L52 188 Q30 184 30 168 L30 124 Q32 94 48 80Z"
+            fill="url(#bodyGrad)" stroke="#382211" stroke-width="2"/>
+      <!-- Roof spoiler & center stop light -->
+      <path d="M72 30 Q160 21 248 30 L242 40 Q160 32 78 40Z" fill="#5e3c21"/>
+      <rect x="136" y="31" width="48" height="4.5" rx="2" fill="#b91c1c"/>
+      <!-- Rear windshield -->
+      <path d="M78 42 Q160 35 242 42 L252 84 Q160 91 68 84Z" fill="url(#glassGrad)" stroke="#2c1d11" stroke-width="2"/>
+      <!-- Glass reflection -->
+      <path d="M88 46 L142 43 L118 82 L76 81Z" fill="rgba(255,255,255,.08)"/>
+      <!-- Rear wiper -->
+      <line x1="160" y1="81" x2="210" y2="74" stroke="#090c10" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="160" cy="81" r="4" fill="#090c10"/>
+      <!-- Tailgate sculpted crease -->
+      <path d="M48 96 Q160 102 272 96" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.6"/>
+      <!-- Kia oval badge -->
+      <ellipse cx="160" cy="109" rx="14" ry="7.5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
+      <text x="160" y="112" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-weight="800" font-family="Arial">KIA</text>
+      <!-- Taillights (Sportage wraparound) -->
+      <path d="M36 96 L94 99 L88 122 L34 118 Q31 106 36 96Z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5"/>
+      <path d="M284 96 L226 99 L232 122 L286 118 Q289 106 284 96Z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5"/>
+      <rect x="44" y="106" width="38" height="6" rx="3" fill="#ff4d4d"/>
+      <rect x="238" y="106" width="38" height="6" rx="3" fill="#ff4d4d"/>
+      <rect x="64" y="114" width="20" height="4" rx="2" fill="#f1f5f9" opacity=".8"/>
+      <rect x="236" y="114" width="20" height="4" rx="2" fill="#f1f5f9" opacity=".8"/>
+      <!-- License plate recess -->
+      <path d="M122 122 L198 122 L194 148 L126 148Z" fill="#52341b" opacity=".65"/>
+      <rect x="130" y="125" width="60" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="160" y="138" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800" font-family="Arial">KSA 2015</text>
+      <!-- Rear bumper & diffuser -->
+      <path d="M32 162 Q160 170 288 162 L286 184 Q160 194 34 184Z" fill="url(#bumperGrad)"/>
+      <!-- Silver skid plate -->
+      <path d="M98 175 L222 175 L214 191 L106 191Z" fill="#94a3b8"/>
+      <path d="M112 179 L208 179 L204 187 L116 187Z" fill="#64748b"/>
+      <!-- Lower reflectors -->
+      <rect x="46" y="168" width="28" height="5" rx="2.5" fill="#dc2626"/>
+      <rect x="246" y="168" width="28" height="5" rx="2.5" fill="#dc2626"/>
+      <!-- Exhaust tips -->
+      <ellipse cx="86" cy="184" rx="10" ry="5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="86" cy="184" rx="6" ry="3" fill="#0f172a"/>
+      <ellipse cx="234" cy="184" rx="10" ry="5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="234" cy="184" rx="6" ry="3" fill="#0f172a"/>
+    </svg>
+    <span class="brake" id="brakeL"></span>
+    <span class="brake" id="brakeR"></span>
   </div>
 
-  <div class="card" id="limitCard">
-    <div>حد الطريق</div><div id="limitCircle">80</div>
-    <div id="camChip">📷 كاميرا بعد 500 م</div>
-    <span class="demo">بيانات تجريبية</span>
+  <div id="speedNum">
+    <b id="speedVal">0</b>
+    <div class="speedMeta">
+      <span class="gpsDot" id="gpsDot"></span>
+      <span>كم/ساعة · <span id="speedSrc">بانتظار GPS</span></span>
+    </div>
+    <div><span id="overspeedBadge">⚠ تجاوزت حد السرعة!</span></div>
+  </div>
+
+  <div id="leftStack">
+    <div class="card" id="limitCard" title="اضغط لتغيير حد السرعة">
+      <div id="limitTitle">حد الطريق</div>
+      <div id="limitCircle">80</div>
+      <div id="limitHint">اضغط للتغيير</div>
+      <div id="camChip">📷 كاميرا بعد 500 م</div>
+      <span class="demo">بيانات تجريبية</span>
+    </div>
+    <div class="card" id="tripMini">
+      <div><b id="miniDist">0.0</b><span>كم</span></div>
+      <div><b id="miniTime">00:00</b><span>الوقت</span></div>
+    </div>
+    <div class="card" id="homeDoorAlert">⚠ باب مفتوح</div>
+  </div>
+
+  <div id="rightStack">
+    <div class="card" id="clockCard">
+      <div>
+        <div id="clockTime">--:--</div>
+        <div id="clockDate">--</div>
+      </div>
+      <div id="compassBox">
+        <div id="compassDir">—</div>
+        <div id="compassDeg">بوصلة</div>
+      </div>
+    </div>
+
+    <div class="card" id="duaCard">
+      <h3>
+        <span>دعاء الركوب <span id="duaState"></span></span>
+        <button id="duaToggle" type="button">تصغير</button>
+      </h3>
+      <div id="duaText">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.</div>
+      <div class="row">
+        <button id="duaReplay" type="button">إعادة الدعاء</button>
+        <button class="ghost" id="duaStop" type="button">إيقاف</button>
+      </div>
+    </div>
   </div>
 </div>
 
+<!-- MAP SCREEN -->
 <section class="screen" id="scr-map">
-  <h2>الخريطة الداخلية</h2>
-  <div id="mapBox"><div id="tiles"></div><div id="marker">🚙</div>
-    <div class="card" id="mapInfo"><div id="mapPos">لا يوجد موقع GPS بعد</div>
-    <div class="row"><button id="mapCenter">توسيط موقعي</button><button class="ghost" id="zoomIn">+</button><button class="ghost" id="zoomOut">−</button></div>
-    <div class="note">خريطة OpenStreetMap داخل التطبيق، لا تفتح خرائط قوقل. بلاطات الخريطة تحتاج إنترنت في هذا الإصدار.</div></div>
+  <div class="screenHeader">
+    <h2>الخريطة الداخلية</h2>
+    <span class="note" style="margin:0">OpenStreetMap داخل التطبيق (لا يفتح خرائط قوقل)</span>
+  </div>
+  <div id="mapBox">
+    <div id="mapGrid"></div>
+    <div id="tiles"></div>
+    <div id="marker">
+      <svg viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="rgba(15,23,42,.55)" stroke="#fff" stroke-width="2.5"/>
+        <path id="markerArrow" d="M24 8 L35 34 L24 28 L13 34Z" fill="#f5b942" stroke="#111" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div id="mapHudLeft">
+      <div id="mapSpeedChip"><b id="mapSpeedVal">0</b><span>كم/ساعة</span></div>
+      <div id="mapLimitChip">80</div>
+    </div>
+    <div class="card" id="mapInfo">
+      <div id="mapPos">لا يوجد موقع GPS بعد — الرياض (تجريبي)</div>
+      <div id="mapStatus">مستوى التقريب: 15 · المتابعة: مفعّلة</div>
+      <div class="row">
+        <button id="mapCenter" type="button" style="flex:1">توسيط موقعي</button>
+        <button class="ghost" id="zoomIn" type="button" style="min-width:52px">+</button>
+        <button class="ghost" id="zoomOut" type="button" style="min-width:52px">−</button>
+      </div>
+    </div>
   </div>
 </section>
 
+<!-- MUSIC SCREEN -->
 <section class="screen" id="scr-music">
-  <h2>مشغّل الموسيقى الداخلي</h2>
-  <label>اختر ملفات صوتية من الشاشة أو الهاتف أو USB:</label>
-  <input type="file" id="musicFiles" accept="audio/*" multiple style="font-size:17px;min-height:50px">
-  <div class="row"><button id="mPlay">تشغيل / إيقاف</button><button class="ghost" id="mNext">التالي</button><button class="ghost" id="mPrev">السابق</button></div>
-  <div id="nowPlaying" class="note">لم تُختر ملفات بعد. تنخفض الموسيقى تلقائياً عند الدعاء والتنبيهات.</div>
-  <div id="playlist"></div>
+  <div class="screenHeader">
+    <h2>مشغّل الموسيقى الداخلي</h2>
+    <span class="note" style="margin:0">تنخفض الموسيقى تلقائياً عند الدعاء والتنبيهات</span>
+  </div>
+  <div class="musicLayout">
+    <div class="secCard">
+      <h3>التحكم والتشغيل</h3>
+      <div class="row" style="margin-top:4px">
+        <label id="musicFileLabel" for="musicFiles">📂 اختيار ملفات صوتية (هاتف / شاشة / USB)</label>
+        <input type="file" id="musicFiles" accept="audio/*" multiple>
+      </div>
+      <div id="nowPlaying" class="note" style="font-size:15px;color:var(--text);font-weight:700">لم تُختر ملفات بعد.</div>
+      <div class="seekWrap">
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.5">
+        <div class="timeRow"><span id="curTime">00:00</span><span id="durTime">00:00</span></div>
+      </div>
+      <div class="row">
+        <button class="ghost" id="mPrev" type="button">⏮ السابق</button>
+        <button id="mPlay" type="button" style="flex:1">⏯ تشغيل / إيقاف</button>
+        <button class="ghost" id="mNext" type="button">التالي ⏭</button>
+      </div>
+      <div class="row">
+        <button class="ghost" id="mShuffle" type="button" style="flex:1">🔀 عشوائي: مطفأ</button>
+        <button class="ghost" id="mRepeat" type="button" style="flex:1">🔁 تكرار: الكل</button>
+      </div>
+      <label>مستوى صوت الموسيقى: <span id="musicVolVal">100%</span></label>
+      <input type="range" id="musicVol" min="0" max="100" value="100">
+    </div>
+    <div class="secCard">
+      <div class="screenHeader" style="margin-bottom:4px">
+        <h3 style="margin:0">قائمة التشغيل (<span id="plCount">0</span>)</h3>
+        <button class="ghost" id="mClear" type="button" style="min-height:36px;padding:6px 12px;font-size:13px">مسح</button>
+      </div>
+      <div id="playlist"><div class="note" style="background:none;cursor:default">أضف ملفات MP3 أو M4A أو WAV للبدء.</div></div>
+    </div>
+  </div>
 </section>
 
+<!-- DOORS SCREEN -->
 <section class="screen" id="scr-doors">
-  <h2>حالة الأبواب <span class="demo">تجريبي — بانتظار توصيل وحدة CAN أو الحساسات</span></h2>
-  <svg id="doorSvg" viewBox="0 0 220 360">
-    <rect x="45" y="15" width="130" height="330" rx="48" fill="#8a5a33" stroke="#2b1c10" stroke-width="3"/>
-    <path d="M62 92 Q110 72 158 92 L150 128 L70 128Z" fill="#1c2b38"/>
-    <rect x="70" y="250" width="80" height="42" rx="10" fill="#1c2b38"/>
-    <rect class="doorPart" id="d-door-driver" x="30" y="132" width="20" height="66" rx="8"/>
-    <rect class="doorPart" id="d-door-front-passenger" x="170" y="132" width="20" height="66" rx="8"/>
-    <rect class="doorPart" id="d-door-rear-left" x="30" y="204" width="20" height="60" rx="8"/>
-    <rect class="doorPart" id="d-door-rear-right" x="170" y="204" width="20" height="60" rx="8"/>
-    <rect class="doorPart" id="d-trunk" x="70" y="322" width="80" height="20" rx="8"/>
-    <text x="110" y="60" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">الأمام</text>
-  </svg>
-  <div id="doorName"></div>
-  <div class="grid" id="doorTests"></div>
+  <div class="screenHeader">
+    <h2>حالة الأبواب والشنطة</h2>
+    <span class="demo" style="margin:0">تجريبي — بانتظار توصيل وحدة CAN أو الحساسات</span>
+  </div>
+  <div class="doorsLayout">
+    <div class="secCard" id="doorSvgWrap">
+      <svg id="doorSvg" viewBox="0 0 220 365">
+        <defs>
+          <linearGradient id="topBody" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#6e4627"/>
+            <stop offset="50%" stop-color="#9e6d44"/>
+            <stop offset="100%" stop-color="#6e4627"/>
+          </linearGradient>
+        </defs>
+        <!-- Mirrors -->
+        <ellipse cx="32" cy="118" rx="13" ry="7" fill="#4f321c"/>
+        <ellipse cx="188" cy="118" rx="13" ry="7" fill="#4f321c"/>
+        <!-- Body -->
+        <rect x="44" y="14" width="132" height="334" rx="46" fill="url(#topBody)" stroke="#2b1c10" stroke-width="3"/>
+        <!-- Headlights -->
+        <path d="M58 32 Q74 18 92 24 L84 36 Z" fill="#fef08a" opacity=".88"/>
+        <path d="M162 32 Q146 18 128 24 L136 36 Z" fill="#fef08a" opacity=".88"/>
+        <!-- Taillights -->
+        <rect x="58" y="334" width="28" height="7" rx="3" fill="#dc2626"/>
+        <rect x="134" y="334" width="28" height="7" rx="3" fill="#dc2626"/>
+        <!-- Hood crease -->
+        <path d="M68 48 L74 88 M152 48 L146 88" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+        <!-- Windshield -->
+        <path d="M60 94 Q110 74 160 94 L152 134 L68 134Z" fill="#172433" stroke="#0f172a" stroke-width="2"/>
+        <!-- Roof / sunroof -->
+        <rect x="68" y="144" width="84" height="96" rx="14" fill="rgba(15,23,42,.48)" stroke="rgba(255,255,255,.15)"/>
+        <rect x="74" y="152" width="72" height="40" rx="8" fill="rgba(148,163,184,.2)"/>
+        <!-- Rear glass -->
+        <path d="M68 250 L152 250 L146 296 Q110 304 74 296Z" fill="#172433" stroke="#0f172a" stroke-width="2"/>
+        <!-- Interactive doors (exact IDs preserved) -->
+        <rect class="doorPart" id="d-door-driver" data-door="door-driver" x="28" y="132" width="22" height="66" rx="8"/>
+        <rect class="doorPart" id="d-door-front-passenger" data-door="door-front-passenger" x="170" y="132" width="22" height="66" rx="8"/>
+        <rect class="doorPart" id="d-door-rear-left" data-door="door-rear-left" x="28" y="204" width="22" height="62" rx="8"/>
+        <rect class="doorPart" id="d-door-rear-right" data-door="door-rear-right" x="170" y="204" width="22" height="62" rx="8"/>
+        <rect class="doorPart" id="d-trunk" data-door="trunk" x="68" y="318" width="84" height="22" rx="8"/>
+        <text x="110" y="64" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">الأمام</text>
+      </svg>
+      <div id="doorName">✓ جميع الأبواب مغلقة</div>
+    </div>
+
+    <div class="secCard">
+      <h3>اختبار الأبواب والحساسات</h3>
+      <p class="note" style="margin-top:0">اضغط على أي باب في رسم السيارة أو من الأزرار التالية لمحاكاة التنبيه الصوتي والضوئي.</p>
+      <div class="grid" id="doorTests" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="ghost" id="doorCloseAll" type="button">✓ إغلاق جميع الأبواب</button>
+      </div>
+    </div>
+  </div>
 </section>
 
+<!-- SETTINGS SCREEN -->
 <section class="screen" id="scr-settings">
-  <h2>الإعدادات واختبار الأصوات</h2>
-  <label>الثيم:</label>
-  <select id="themeSel">
-    <option value="gold">ليلي ذهبي</option><option value="blue">أزرق</option>
-    <option value="red">رياضي أحمر</option><option value="teal">فيروزي</option>
-    <option value="light">نهاري فاتح</option>
-  </select>
-  <label><input type="checkbox" id="duaAuto" checked> تشغيل دعاء الركوب تلقائياً عند فتح التطبيق</label>
-  <label>مستوى صوت التنبيهات: <span id="volVal">100%</span></label>
-  <input type="range" id="vol" min="10" max="100" value="100">
-  <label>سرعة تجريبية عند غياب GPS: <span id="demoVal">0</span> كم/ساعة</label>
-  <input type="range" id="demoSpeed" min="0" max="160" value="0">
-  <label>اختبار الأصوات المسجلة:</label>
-  <div class="grid" id="soundTests"></div>
-  <p class="note">سبورتاجي الإصدار السابع: صورة حقيقية لأفق الرياض وقت الغروب وطريق مدينة واسع بأسفلت فوتوغرافي حقيقي يمتد بعرض الشاشة وتسير عليه السيارة، يتحرك بسرعتها، وعداد أشرطة ضوئية بمقاس متوازن مع الشاشة. السرعة والموقع من GPS الجهاز. حد السرعة والكاميرات والأبواب تجريبية حتى تتوفر البيانات والحساسات. الخريطة الداخلية OpenStreetMap وتحتاج إنترنت للبلاطات في هذا الإصدار.</p>
-<p class="note">حقوق الصور: أفق الرياض بعدسة B.alotaby عبر ويكيميديا كومنز (CC BY-SA 4.0)، وصور الأسفلت والخطوط من Pexels بعدسة Plato Terentev وJan van der Wolf (ترخيص Pexels الحر).</p>
+  <div class="screenHeader">
+    <h2>الإعدادات وكمبيوتر الرحلة</h2>
+    <span class="note" style="margin:0">سبورتاجي v8.0</span>
+  </div>
+  <div class="settingsGrid">
+    <div class="secCard">
+      <h3>المظهر والشاشة</h3>
+      <label for="themeSel">الثيم:</label>
+      <select id="themeSel">
+        <option value="gold">ليلي ذهبي</option>
+        <option value="blue">أزرق سماوي</option>
+        <option value="red">رياضي أحمر</option>
+        <option value="teal">فيروزي</option>
+        <option value="light">نهاري فاتح</option>
+      </select>
+      <label for="skyMode">أجواء الطريق والسماء:</label>
+      <select id="skyMode">
+        <option value="auto">تلقائي حسب الوقت</option>
+        <option value="day">نهار مشرق</option>
+        <option value="sunset">غروب الرياض</option>
+        <option value="night">ليل هادئ</option>
+      </select>
+      <label>سطوع الشاشة (تعتيم ليلي): <span id="brightVal">100%</span></label>
+      <input type="range" id="brightness" min="30" max="100" value="100">
+    </div>
+
+    <div class="secCard">
+      <h3>القيادة والتنبيهات</h3>
+      <label for="limitSel">حد سرعة الطريق:</label>
+      <select id="limitSel">
+        <option value="40">40 كم/ساعة</option>
+        <option value="60">60 كم/ساعة</option>
+        <option value="80">80 كم/ساعة</option>
+        <option value="100">100 كم/ساعة</option>
+        <option value="120">120 كم/ساعة</option>
+        <option value="140">140 كم/ساعة</option>
+      </select>
+      <label class="inline"><input type="checkbox" id="overspeedOn" checked> تنبيه عند تجاوز حد السرعة</label>
+      <label class="inline"><input type="checkbox" id="duaAuto" checked> تشغيل دعاء الركوب تلقائياً عند فتح التطبيق</label>
+      <label>مستوى صوت التنبيهات: <span id="volVal">100%</span></label>
+      <input type="range" id="vol" min="10" max="100" value="100">
+      <label>سرعة تجريبية عند غياب GPS: <span id="demoVal">0</span> كم/ساعة</label>
+      <input type="range" id="demoSpeed" min="0" max="160" value="0">
+    </div>
+
+    <div class="secCard settingsFull">
+      <div class="screenHeader" style="margin-bottom:4px">
+        <h3 style="margin:0">كمبيوتر الرحلة</h3>
+        <button class="ghost" id="tripReset" type="button" style="min-height:38px;padding:6px 14px;font-size:14px">تصفير الرحلة</button>
+      </div>
+      <div class="statsGrid">
+        <div class="statBox"><b id="stDist">0.00</b><span>المسافة (كم)</span></div>
+        <div class="statBox"><b id="stTime">00:00</b><span>وقت القيادة</span></div>
+        <div class="statBox"><b id="stMax">0</b><span>أعلى سرعة (كم/س)</span></div>
+        <div class="statBox"><b id="stAvg">0</b><span>متوسط السرعة (كم/س)</span></div>
+      </div>
+    </div>
+
+    <div class="secCard settingsFull">
+      <h3>اختبار الأصوات المسجلة (مع نغمات احتياطية ذكية)</h3>
+      <div class="grid" id="soundTests"></div>
+    </div>
+
+    <div class="secCard settingsFull">
+      <p class="note" style="margin-top:0">سبورتاجي الإصدار الثامن: لوحة قيادة متكاملة لكيا سبورتاج 2015. يستخدم التطبيق صورك وأصواتك المحلية (`car-rear.png`, `bg-city.jpg`, `road.jpg`, `audio/*.mp3`) تلقائياً عند وجودها، كما يضم بدائل رسومية وصوتية مدمجة (أفق الرياض، طريق منظور، هيكل سبورتاج من الخلف، ونغمات تنبيه) لتعمل الواجهة بكامل جمالها في جميع الحالات.</p>
+      <p class="note">حقوق الصور المرجعية عند إضافتها محلياً: أفق الرياض بعدسة B.alotaby عبر ويكيميديا كومنز (CC BY-SA 4.0)، وصور الأسفلت والخطوط من Pexels بعدسة Plato Terentev وJan van der Wolf.</p>
+    </div>
+  </div>
 </section>
 
 <nav id="nav">
-  <button data-scr="" class="active">الرئيسية</button><button data-scr="scr-map">الخريطة</button>
-  <button data-scr="scr-music">الموسيقى</button><button data-scr="scr-doors">الأبواب</button>
-  <button data-scr="scr-settings">الإعدادات</button>
+  <button data-scr="" class="active"><span>الرئيسية</span></button>
+  <button data-scr="scr-map"><span>الخريطة</span></button>
+  <button data-scr="scr-music"><span>الموسيقى</span></button>
+  <button data-scr="scr-doors" id="navDoorsBtn"><span>الأبواب</span><span class="navBadge"></span></button>
+  <button data-scr="scr-settings"><span>الإعدادات</span></button>
 </nav>
+
 <div id="toast"></div>
+<div id="dimmer"></div>
 <audio id="duaAudio" src="audio/dua.mp3" preload="auto"></audio>
 <audio id="alertAudio" preload="auto"></audio>
 <audio id="musicAudio" preload="auto"></audio>
 
 <script>
-/* Navigation FIRST, in its own block: a later error can never kill the buttons again. */
+/* Navigation FIRST, in its own block: a later error can never kill the buttons. */
 (function(){
   function show(id,btn){
     var screens=document.querySelectorAll(".screen");
     for(var i=0;i<screens.length;i++)screens[i].classList.remove("open");
     var navBtns=document.querySelectorAll("#nav button");
     for(var j=0;j<navBtns.length;j++)navBtns[j].classList.remove("active");
+    if(!btn){
+      btn=document.querySelector('#nav button[data-scr="'+(id||"")+'"]');
+    }
     if(btn)btn.classList.add("active");
     if(id){var s=document.getElementById(id);if(s)s.classList.add("open");}
     if(id==="scr-map"&&window.drawTiles)window.drawTiles();
@@ -175,301 +754,1006 @@ select{font-size:18px;padding:10px;border-radius:10px;font-family:inherit;min-he
 
 <script>
 "use strict";
-var $=function(id){return document.getElementById(id)};
-function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";
- clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3200)}
+var $=function(id){return document.getElementById(id);};
+function toast(t){
+  var e=$("toast");
+  e.textContent=t;e.style.display="block";
+  clearTimeout(e._t);
+  e._t=setTimeout(function(){e.style.display="none";},3000);
+}
 window.onerror=function(m){toast("تنبيه: "+m);return true;};
 
+/* ---- persistent settings ---- */
 var settings={};
 try{settings=JSON.parse(localStorage.getItem("sportagy")||"{}");}catch(e){settings={};}
 function save(){try{localStorage.setItem("sportagy",JSON.stringify(settings));}catch(e){}}
+
+var LIMITS=[40,60,80,100,120,140];
+var LIMIT=LIMITS.indexOf(+settings.limit)>=0?+settings.limit:80;
+var userMusicVol=(typeof settings.musicVol==="number")?settings.musicVol:1;
+var isShuffle=!!settings.shuffle;
+var repeatMode=settings.repeat||"all"; /* all | one | off */
+
 document.body.dataset.theme=settings.theme||"gold";
 $("themeSel").value=document.body.dataset.theme;
+$("skyMode").value=settings.skyMode||"auto";
+$("brightness").value=settings.brightness||100;
+$("brightVal").textContent=$("brightness").value+"%";
+$("dimmer").style.opacity=((100-parseInt($("brightness").value,10))/100*0.72).toFixed(2);
+$("limitSel").value=String(LIMIT);
+$("limitCircle").textContent=LIMIT;
+$("mapLimitChip").textContent=LIMIT;
+$("overspeedOn").checked=settings.overspeedOn!==false;
 $("duaAuto").checked=settings.duaAuto!==false;
-$("vol").value=settings.vol||100; $("volVal").textContent=$("vol").value+"%";
-$("demoSpeed").value=settings.demoSpeed||0; $("demoVal").textContent=$("demoSpeed").value;
+$("vol").value=settings.vol||100;$("volVal").textContent=$("vol").value+"%";
+$("demoSpeed").value=settings.demoSpeed||0;$("demoVal").textContent=$("demoSpeed").value;
+$("musicVol").value=Math.round(userMusicVol*100);$("musicVolVal").textContent=$("musicVol").value+"%";
 
-/* ---- distinctive speedometer: segmented light-bar arc (no needle, no tick ring).
-   52 bars fill progressively teal -> gold -> red around the car; a glowing
-   notch marks the road limit; bars past the limit burn red. ---- */
+if(settings.duaCompact){$("duaCard").classList.add("compact");$("duaToggle").textContent="عرض النص";}
+
+/* ---- trip computer (persisted) ---- */
+var trip=settings.trip||{distM:0,driveSec:0,maxSpeed:0};
+function fmtDur(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  var pad=function(n){return n<10?"0"+n:""+n;};
+  return h>0?pad(h)+":"+pad(m)+":"+pad(s):pad(m)+":"+pad(s);
+}
+function updateTripUI(){
+  var km=trip.distM/1000;
+  var avg=trip.driveSec>5?(km/(trip.driveSec/3600)):0;
+  $("miniDist").textContent=km.toFixed(1);
+  $("miniTime").textContent=fmtDur(trip.driveSec);
+  $("stDist").textContent=km.toFixed(2);
+  $("stTime").textContent=fmtDur(trip.driveSec);
+  $("stMax").textContent=Math.round(trip.maxSpeed);
+  $("stAvg").textContent=Math.round(avg);
+}
+updateTripUI();
+setInterval(function(){settings.trip=trip;save();},10000);
+$("tripReset").addEventListener("click",function(){
+  trip={distM:0,driveSec:0,maxSpeed:0};
+  settings.trip=trip;save();updateTripUI();
+  toast("تم تصفير بيانات الرحلة");
+});
+
+/* ---- clock & Arabic date ---- */
+function updateClock(){
+  var d=new Date();
+  var h=d.getHours(),m=d.getMinutes();
+  var hh=h%12||12,ampm=h>=12?"م":"ص";
+  $("clockTime").textContent=hh+":"+(m<10?"0"+m:m)+" "+ampm;
+  try{
+    $("clockDate").textContent=d.toLocaleDateString("ar-SA",{weekday:"short",day:"numeric",month:"short"});
+  }catch(e){
+    $("clockDate").textContent=d.toISOString().slice(0,10);
+  }
+}
+updateClock();setInterval(updateClock,15000);
+
+/* ---- car rear photo fallback ---- */
+var carImg=$("carImg"),carWrap=$("carWrap");
+carImg.addEventListener("load",function(){
+  if(carImg.naturalWidth>0)carWrap.classList.remove("fallback");
+});
+carImg.addEventListener("error",function(){
+  carWrap.classList.add("fallback");
+});
+if(carImg.complete&&carImg.naturalWidth>0)carWrap.classList.remove("fallback");
+
+/* ---- speedometer: unclipped 52-bar light arc + dynamic limit notch ---- */
 var NS="http://www.w3.org/2000/svg",g=$("gauge");
-function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e;}
-function polar(cx,cy,r,deg){var a=(deg-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
-var CX=300,CY=318,R=268,A0=-128,A1=128,LIMIT=80,SEG=52;
-function segColor(f){ /* gradient teal -> gold -> red */
- var stops=[[46,230,200],[245,185,66],[255,64,48]],i=f<0.55?0:1,
-     t=f<0.55?f/0.55:(f-0.55)/0.45,a=stops[i],b=stops[i+1];
- return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")";}
+function el(n,a,parent){
+  var e=document.createElementNS(NS,n);
+  for(var k in a)e.setAttribute(k,a[k]);
+  (parent||g).appendChild(e);return e;
+}
+function polar(cx,cy,r,deg){
+  var a=(deg-90)*Math.PI/180;
+  return[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+}
+var CX=300,CY=285,R=228,A0=-125,A1=125,SEG=52;
+function segColor(f){
+  var stops=[[46,230,200],[245,185,66],[255,64,48]],
+      i=f<0.55?0:1,t=f<0.55?f/0.55:(f-0.55)/0.45,
+      a=stops[i],b=stops[i+1];
+  return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")";
+}
 var defs=el("defs",{});
-var glow=document.createElementNS(NS,"filter");glow.setAttribute("id","barGlow");
+var glow=document.createElementNS(NS,"filter");
+glow.setAttribute("id","barGlow");
 glow.setAttribute("x","-60%");glow.setAttribute("y","-60%");
 glow.setAttribute("width","220%");glow.setAttribute("height","220%");
-var blur=document.createElementNS(NS,"feGaussianBlur");blur.setAttribute("stdDeviation","4.5");
-blur.setAttribute("result","b");glow.appendChild(blur);
+var blur=document.createElementNS(NS,"feGaussianBlur");
+blur.setAttribute("stdDeviation","4.5");blur.setAttribute("result","b");
+glow.appendChild(blur);
 var merge=document.createElementNS(NS,"feMerge");
-["b","SourceGraphic"].forEach(function(n){var m=document.createElementNS(NS,"feMergeNode");
- m.setAttribute("in",n);merge.appendChild(m);});
+["b","SourceGraphic"].forEach(function(n){
+  var m=document.createElementNS(NS,"feMergeNode");m.setAttribute("in",n);merge.appendChild(m);
+});
 glow.appendChild(merge);defs.appendChild(glow);
-/* faint full track behind the bars */
-(function(){var p0=polar(CX,CY,R,A0),p1=polar(CX,CY,R,A1);
- el("path",{d:"M"+p0[0]+" "+p0[1]+" A"+R+" "+R+" 0 1 1 "+p1[0]+" "+p1[1],fill:"none",
-  stroke:"rgba(8,12,20,.34)","stroke-width":36,"stroke-linecap":"round"});})();
+
+var trackPath=(function(){
+  var p0=polar(CX,CY,R,A0),p1=polar(CX,CY,R,A1);
+  return el("path",{
+    d:"M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+" A"+R+" "+R+" 0 1 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1),
+    fill:"none",stroke:"var(--gauge-track)","stroke-width":34,"stroke-linecap":"round"
+  });
+})();
+
 var bars=[];
 for(var i=0;i<SEG;i++){
- var f=i/(SEG-1),a=A0+(A1-A0)*f,len=23+15*Math.sin(f*Math.PI); /* bars swell toward top */
- var p0=polar(CX,CY,R-len/2,a),p1=polar(CX,CY,R+len/2,a);
- var bar=el("line",{x1:p0[0].toFixed(1),y1:p0[1].toFixed(1),x2:p1[0].toFixed(1),y2:p1[1].toFixed(1),
-  stroke:segColor(f),"stroke-width":8,"stroke-linecap":"round",opacity:0.38});
- bar._f=f;bars.push(bar);
-}
-/* small numerals only at key points, inside the arc */
-[0,40,120,160,200,260].forEach(function(v){
- var a=A0+(A1-A0)*v/260,pt=polar(CX,CY,R-40,a);
- var t=el("text",{x:pt[0].toFixed(1),y:(pt[1]+6).toFixed(1),"text-anchor":"middle",
-  fill:"rgba(255,255,255,.92)","font-size":19,"font-weight":700});
- t.textContent=v;});
-/* glowing limit notch + label */
-var limitA=A0+(A1-A0)*LIMIT/260;
-(function(){var p0=polar(CX,CY,R-24,limitA),p1=polar(CX,CY,R+24,limitA);
- el("line",{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:"#fff","stroke-width":4.5,
-  "stroke-linecap":"round",filter:"url(#barGlow)"});
- var pt=polar(CX,CY,R+44,limitA);
- var t=el("text",{x:pt[0],y:pt[1]+6,"text-anchor":"middle",fill:"#ff5a4d",
-  "font-size":19,"font-weight":800});
- t.textContent=LIMIT;})();
-var lastMilestone=0,milestoneAt=0;
-function drawGauge(v,t){
- var f=v/260,over=v>LIMIT;
- for(var i=0;i<SEG;i++){var b=bars[i],lit=b._f<=f;
-  b.setAttribute("opacity",lit?1:0.38);
-  b.setAttribute("stroke",lit&&over&&b._f>LIMIT/260?"#ff2d20":segColor(b._f));
-  b.setAttribute("stroke-width",lit?9:8);
-  if(lit&&i===Math.floor(f*(SEG-1))){b.setAttribute("filter","url(#barGlow)");
-   b.setAttribute("stroke-width",11.5);}
-  else b.removeAttribute("filter");}
- var ms=Math.floor(v/20);
- if(ms!==lastMilestone){lastMilestone=ms;milestoneAt=t;}
+  var f=i/(SEG-1),a=A0+(A1-A0)*f,len=21+14*Math.sin(f*Math.PI);
+  var p0=polar(CX,CY,R-len/2,a),p1=polar(CX,CY,R+len/2,a);
+  var bar=el("line",{
+    x1:p0[0].toFixed(1),y1:p0[1].toFixed(1),x2:p1[0].toFixed(1),y2:p1[1].toFixed(1),
+    stroke:segColor(f),"stroke-width":7.5,"stroke-linecap":"round",opacity:0.32
+  });
+  bar._f=f;bars.push(bar);
 }
 
-/* ---- moving road scene (canvas, light: ~30fps, paused off-home) ---- */
+var keyLabels=[];
+[0,40,80,120,160,200,260].forEach(function(v){
+  var ang=A0+(A1-A0)*v/260,pt=polar(CX,CY,R-38,ang);
+  var t=el("text",{
+    x:pt[0].toFixed(1),y:(pt[1]+6).toFixed(1),"text-anchor":"middle",
+    fill:"var(--gauge-text)","font-size":18.5,"font-weight":700
+  });
+  t.textContent=v;t._v=v;keyLabels.push(t);
+});
+
+var limitNotch=el("line",{stroke:"#fff","stroke-width":4.5,"stroke-linecap":"round",filter:"url(#barGlow)"});
+var limitLabel=el("text",{"text-anchor":"middle",fill:"#ff4d4d","font-size":19,"font-weight":800});
+function updateLimitVisuals(){
+  $("limitCircle").textContent=LIMIT;
+  $("mapLimitChip").textContent=LIMIT;
+  $("limitSel").value=String(LIMIT);
+  var la=A0+(A1-A0)*LIMIT/260;
+  var p0=polar(CX,CY,R-23,la),p1=polar(CX,CY,R+23,la);
+  limitNotch.setAttribute("x1",p0[0].toFixed(1));
+  limitNotch.setAttribute("y1",p0[1].toFixed(1));
+  limitNotch.setAttribute("x2",p1[0].toFixed(1));
+  limitNotch.setAttribute("y2",p1[1].toFixed(1));
+  var pt=polar(CX,CY,R+36,la);
+  limitLabel.setAttribute("x",pt[0].toFixed(1));
+  limitLabel.setAttribute("y",(pt[1]+6).toFixed(1));
+  limitLabel.textContent=LIMIT;
+  keyLabels.forEach(function(t){t.setAttribute("opacity",Math.abs(t._v-LIMIT)<12?0:1);});
+}
+updateLimitVisuals();
+
+function setRoadLimit(val){
+  LIMIT=Math.max(20,Math.min(200,+val||80));
+  settings.limit=LIMIT;save();updateLimitVisuals();
+  toast("تم ضبط حد السرعة: "+LIMIT+" كم/ساعة");
+}
+$("limitCard").addEventListener("click",function(){
+  var idx=LIMITS.indexOf(LIMIT);
+  setRoadLimit(LIMITS[(idx+1)%LIMITS.length]);
+});
+$("limitSel").addEventListener("change",function(){setRoadLimit(this.value);});
+
+function drawGauge(v){
+  var f=v/260,over=v>LIMIT;
+  var activeIdx=Math.min(SEG-1,Math.floor(f*(SEG-1)));
+  for(var i=0;i<SEG;i++){
+    var b=bars[i],lit=b._f<=f&&v>0.4;
+    b.setAttribute("opacity",lit?1:0.28);
+    b.setAttribute("stroke",lit&&over&&b._f>LIMIT/260?"#ff2d20":segColor(b._f));
+    b.setAttribute("stroke-width",lit?8.8:7.2);
+    if(lit&&i===activeIdx){
+      b.setAttribute("filter","url(#barGlow)");
+      b.setAttribute("stroke-width",11);
+    }else b.removeAttribute("filter");
+  }
+}
+
+/* ---- moving road & Riyadh skyline scene ---- */
 var scene=$("scene"),ctx=scene.getContext("2d"),SW=0,SH=0,accentColor="#f5b942",dayPart="night";
-function refreshAccent(){var c=getComputedStyle(document.body).getPropertyValue("--accent");
- if(c)accentColor=c.trim();}
-function sizeScene(){SW=window.innerWidth;SH=window.innerHeight;
- scene.width=SW;scene.height=SH;refreshAccent();}
+function refreshAccent(){
+  var c=getComputedStyle(document.body).getPropertyValue("--accent");
+  if(c)accentColor=c.trim();
+}
+function sizeScene(){
+  var dpr=Math.min(window.devicePixelRatio||1,1.5);
+  SW=window.innerWidth;SH=window.innerHeight;
+  scene.width=Math.round(SW*dpr);scene.height=Math.round(SH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  refreshAccent();
+}
 window.addEventListener("resize",sizeScene);sizeScene();
-function skyPart(){var h=new Date().getHours();
- dayPart=(h>=6&&h<16)?"day":(h>=16&&h<19)?"sunset":"night";refreshAccent();}
+
+function skyPart(){
+  var mode=settings.skyMode||"auto";
+  if(mode!=="auto"){dayPart=mode;refreshAccent();return;}
+  var h=new Date().getHours();
+  dayPart=(h>=6&&h<16)?"day":(h>=16&&h<19)?"sunset":"night";
+  refreshAccent();
+}
 skyPart();setInterval(skyPart,60000);
-/* Photographic scene: real city-at-dusk photo + real asphalt texture in
-   perspective + photo lamp posts. No drawn road. */
-var roadDist=0; /* metres travelled — drives road texture + lamp posts */
+
+var roadDist=0;
 var bgImg=new Image(),roadImg=new Image();
 bgImg.src="bg-city.jpg";roadImg.src="road.jpg";
-var DAYFILTER={day:"brightness(1.18) saturate(.82) hue-rotate(-14deg)",
- sunset:"none",night:"brightness(.34) saturate(.65) hue-rotate(18deg)"};
-function drawScene(){
- var W=SW,H=SH,cx=W/2,horizon=H*0.54;
- /* City photo ONLY above the horizon: buildings sit behind the ground
-    plane, never below the road edges (v6 floating-ramp fix). */
- ctx.fillStyle="#241d33";ctx.fillRect(0,0,W,horizon+2);
- if(bgImg.complete&&bgImg.naturalWidth){
-  var bw=W,bh=W*bgImg.naturalHeight/bgImg.naturalWidth;
-  if(bh<horizon+30){var sc2=(horizon+30)/bh;bw*=sc2;bh*=sc2;}
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,horizon+2);ctx.clip();
-  try{ctx.filter=DAYFILTER[dayPart];}catch(e){}
-  /* photo base (city lights) meets the horizon */
-  ctx.drawImage(bgImg,(W-bw)/2,horizon+16-bh,bw,bh);
-  try{ctx.filter="none";}catch(e){}
-  ctx.restore();
- }
- /* Full-width ground plane: real asphalt texture in perspective.
-    Texture (512px) = 11 m wide 3-lane highway; plain-asphalt strip of the
-    same photo fills the shoulders to both screen edges, so no sky or
-    buildings ever show under the road. */
- var F=H*0.72,CAM=2.1,TILE=36; /* focal px, camera height m, texture tile length m */
- ctx.fillStyle="#17181c";ctx.fillRect(0,horizon,W,H-horizon);
- if(roadImg.complete&&roadImg.naturalWidth){
-  var y=horizon+1;
-  while(y<H){
-   var step=Math.max(1,(y-horizon)*0.03);
-   var dFar=F*CAM/Math.max(1,y-horizon),dNear=F*CAM/Math.max(1,y+step-horizon);
-   var sFar=dFar+roadDist,sNear=dNear+roadDist;
-   var vFar=((sFar%TILE)+TILE)%TILE/TILE*1024;
-   var vNear=((sNear%TILE)+TILE)%TILE/TILE*1024;
-   var half=F*5.5/Math.max(dNear,0.1); /* road half-width px (5.5 m) */
-   /* shoulder ground: plain asphalt strip (no markings) tiled at true
-      perspective scale (~4 m tiles) across the full width */
-   var shH=Math.max(1,Math.abs(vFar-vNear));
-   var tilePx=Math.max(24,F*4/Math.max(dNear,0.1));
-   for(var sx=-tilePx;sx<W;sx+=tilePx)
-    ctx.drawImage(roadImg,196,Math.min(vNear,vFar),120,shH,sx,y,tilePx+1,step+1.5);
-   ctx.fillStyle="rgba(10,10,16,.30)";ctx.fillRect(0,y,W,step+1.5);
-   /* the highway itself, markings converging to the vanishing point */
-   if(vFar>=vNear){
-    ctx.drawImage(roadImg,0,vNear,512,Math.max(1,vFar-vNear),cx-half,y,half*2,step+1.5);
-   }else{ /* wrap across tile seam */
-    var part=(1024-vNear)/(1024-vNear+vFar);
-    ctx.drawImage(roadImg,0,vNear,512,1024-vNear,cx-half,y,half*2,step*part+1);
-    ctx.drawImage(roadImg,0,0,512,Math.max(1,vFar),cx-half,y+step*part,half*2,step*(1-part)+1.5);
-   }
-   y+=step;
+var DAYFILTER={
+  day:"brightness(1.16) saturate(.88) hue-rotate(-10deg)",
+  sunset:"none",
+  night:"brightness(.36) saturate(.68) hue-rotate(16deg)"
+};
+
+/* precomputed skyline buildings & stars for procedural fallback */
+var STARS=[],BUILDINGS=[];
+(function(){
+  for(var i=0;i<68;i++){
+    STARS.push({x:((i*73+19)%100)/100,y:((i*41+7)%44)/100,r:0.7+(i%3)*0.55,p:i*0.9});
   }
-  /* curb/guardrail edge lines grounding road into the city */
-  var dBot=F*CAM/Math.max(1,H-horizon),halfBot=F*5.5/dBot;
-  ctx.strokeStyle="rgba(210,215,225,.28)";ctx.lineWidth=2;
-  [-1,1].forEach(function(s){ctx.beginPath();
-   ctx.moveTo(cx+s*4,horizon+2);ctx.lineTo(cx+s*halfBot,H);ctx.stroke();});
-  /* light grading so asphalt matches time of day */
-  if(dayPart==="sunset"){ctx.fillStyle="rgba(255,130,50,.10)";ctx.fillRect(0,horizon,W,H-horizon);}
-  if(dayPart==="night"){ctx.fillStyle="rgba(4,8,22,.48)";ctx.fillRect(0,horizon,W,H-horizon);
-   var hg=ctx.createRadialGradient(cx,H*0.72,10,cx,H*0.72,W*0.30);
-   hg.addColorStop(0,"rgba(255,240,200,.34)");hg.addColorStop(1,"rgba(255,240,200,0)");
-   ctx.fillStyle=hg;ctx.fillRect(0,horizon,W,H-horizon);}
-  if(dayPart==="day"){ctx.fillStyle="rgba(255,255,255,.06)";ctx.fillRect(0,horizon,W,H-horizon);}
- }
- /* atmospheric blend where asphalt meets the city photo */
- var fog=ctx.createLinearGradient(0,horizon-10,0,horizon+H*0.20);
- fog.addColorStop(0,"rgba(86,76,110,.62)");fog.addColorStop(0.35,"rgba(70,64,96,.30)");
- fog.addColorStop(1,"rgba(70,64,96,0)");
- ctx.fillStyle=fog;ctx.fillRect(0,horizon-10,W,H*0.20+10);
- /* contact shadow directly under the tires (car bottom edge = H*0.76) */
- var shY=H*0.752;
- var shg=ctx.createRadialGradient(cx,shY,4,cx,shY,W*0.105);
- shg.addColorStop(0,"rgba(0,0,0,.72)");shg.addColorStop(0.55,"rgba(0,0,0,.42)");
- shg.addColorStop(1,"rgba(0,0,0,0)");
- ctx.fillStyle=shg;ctx.save();ctx.translate(cx,shY);ctx.scale(1,0.16);
- ctx.translate(-cx,-shY);ctx.fillRect(cx-W*0.105,shY-W*0.105,W*0.21,W*0.21);ctx.restore();
- /* gentle vignette for readability */
- var vg=ctx.createRadialGradient(cx,H*0.45,H*0.38,cx,H*0.45,W*0.74);
- vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.34)");
- ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  var bx=0;
+  for(var j=0;j<28;j++){
+    var bw=0.024+(j%5)*0.008;
+    var bh=0.06+((j*37)%11)*0.015;
+    BUILDINGS.push({x:bx,w:bw,h:bh,seed:j});
+    bx+=bw*0.92;
+  }
+})();
+
+function drawProceduralSkyline(W,H,horizon,t){
+  var sky=ctx.createLinearGradient(0,0,0,horizon+8);
+  if(dayPart==="day"){
+    sky.addColorStop(0,"#3b82c4");sky.addColorStop(0.55,"#7db9e8");sky.addColorStop(1,"#e2ebf5");
+  }else if(dayPart==="sunset"){
+    sky.addColorStop(0,"#1e1b4b");sky.addColorStop(0.45,"#7c2d5e");sky.addColorStop(0.8,"#ea580c");sky.addColorStop(1,"#fcd34d");
+  }else{
+    sky.addColorStop(0,"#050a18");sky.addColorStop(0.6,"#0f1c36");sky.addColorStop(1,"#202d48");
+  }
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon+4);
+
+  /* stars & moon at night / sun at day & sunset */
+  if(dayPart==="night"){
+    for(var s=0;s<STARS.length;s++){
+      var st=STARS[s],tw=0.35+0.65*Math.abs(Math.sin(t*0.0012+st.p));
+      ctx.fillStyle="rgba(255,255,255,"+(tw*0.75).toFixed(2)+")";
+      ctx.beginPath();ctx.arc(st.x*W,st.y*H,st.r,0,Math.PI*2);ctx.fill();
+    }
+    var mx=W*0.78,my=H*0.16;
+    var mg=ctx.createRadialGradient(mx,my,4,mx,my,42);
+    mg.addColorStop(0,"rgba(255,248,214,.42)");mg.addColorStop(1,"rgba(255,248,214,0)");
+    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,42,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(mx,my,13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#0d172e";ctx.beginPath();ctx.arc(mx+5,my-3,11,0,Math.PI*2);ctx.fill();
+  }else if(dayPart==="sunset"){
+    var sx=W*0.5,sy=horizon-H*0.04;
+    var sg=ctx.createRadialGradient(sx,sy,10,sx,sy,W*0.26);
+    sg.addColorStop(0,"rgba(254,240,138,.85)");sg.addColorStop(0.35,"rgba(251,146,60,.36)");sg.addColorStop(1,"rgba(251,146,60,0)");
+    ctx.fillStyle=sg;ctx.fillRect(0,0,W,horizon+4);
+  }else{
+    var dx=W*0.8,dy=H*0.16;
+    var dg=ctx.createRadialGradient(dx,dy,6,dx,dy,W*0.2);
+    dg.addColorStop(0,"rgba(255,252,220,.9)");dg.addColorStop(0.3,"rgba(255,252,220,.28)");dg.addColorStop(1,"rgba(255,252,220,0)");
+    ctx.fillStyle=dg;ctx.fillRect(0,0,W,horizon+4);
+  }
+
+  /* ambient horizon glow */
+  var hGlow=ctx.createLinearGradient(0,horizon-H*0.12,0,horizon+2);
+  hGlow.addColorStop(0,"rgba(0,0,0,0)");
+  hGlow.addColorStop(1,dayPart==="night"?"rgba(245,185,66,.22)":dayPart==="sunset"?"rgba(251,146,60,.38)":"rgba(255,255,255,.36)");
+  ctx.fillStyle=hGlow;ctx.fillRect(0,horizon-H*0.12,W,H*0.12+4);
+
+  /* distant silhouette buildings */
+  var cityCol=dayPart==="day"?"#647e9b":dayPart==="sunset"?"#2c1b33":"#0c1424";
+  var winCol=dayPart==="day"?"rgba(255,255,255,.28)":dayPart==="sunset"?"rgba(255,205,120,.55)":"rgba(255,220,140,.65)";
+  ctx.fillStyle=cityCol;
+  for(var i=0;i<BUILDINGS.length;i++){
+    var b=BUILDINGS[i],x=b.x*W,bw=b.w*W,bh=b.h*H;
+    ctx.fillRect(x,horizon-bh,bw+1,bh+4);
+    if(dayPart!=="day"&&b.seed%2===0){
+      ctx.fillStyle=winCol;
+      for(var wy=horizon-bh+8;wy<horizon-6;wy+=9){
+        for(var wx=x+4;wx<x+bw-5;wx+=7){
+          if(((wx+wy+b.seed*5)|0)%3!==0)ctx.fillRect(wx,wy,2.5,4);
+        }
+      }
+      ctx.fillStyle=cityCol;
+    }
+  }
+
+  /* Iconic Kingdom Centre Tower (left-center skyline landmark) */
+  var kx=W*0.30,kw=W*0.046,kh=H*0.30;
+  ctx.fillStyle=dayPart==="day"?"#4a6280":dayPart==="sunset"?"#24162c":"#101a2e";
+  ctx.beginPath();
+  ctx.moveTo(kx-kw*0.58,horizon+2);
+  ctx.lineTo(kx-kw*0.32,horizon-kh);
+  ctx.lineTo(kx-kw*0.18,horizon-kh);
+  ctx.quadraticCurveTo(kx,horizon-kh*0.64,kx+kw*0.18,horizon-kh);
+  ctx.lineTo(kx+kw*0.32,horizon-kh);
+  ctx.lineTo(kx+kw*0.58,horizon+2);
+  ctx.closePath();ctx.fill();
+  /* glowing skybridge & arch rim */
+  ctx.fillStyle=dayPart==="day"?"#cbd5e1":accentColor;
+  ctx.globalAlpha=dayPart==="day"?0.85:0.7;
+  ctx.fillRect(kx-kw*0.24,horizon-kh*0.97,kw*0.48,3.2);
+  ctx.globalAlpha=1;
+
+  /* Iconic Al Faisaliah Tower (right-center landmark) */
+  var fx=W*0.69,fw=W*0.042,fh=H*0.26;
+  ctx.fillStyle=dayPart==="day"?"#4a6280":dayPart==="sunset"?"#24162c":"#101a2e";
+  ctx.beginPath();
+  ctx.moveTo(fx-fw*0.55,horizon+2);
+  ctx.lineTo(fx,horizon-fh);
+  ctx.lineTo(fx+fw*0.55,horizon+2);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle=dayPart==="day"?"#e2e8f0":"#fbbf24";
+  ctx.beginPath();ctx.arc(fx,horizon-fh*0.72,fw*0.16,0,Math.PI*2);ctx.fill();
 }
 
-/* ---- speed ---- */
-var targetSpeed=0,shownSpeed=0,gpsSpeed=null,gpsAt=0,lat=null,lon=null;
-window.onGps=function(la,lo,kmh,acc){lat=la;lon=lo;
- if(kmh>=0){gpsSpeed=kmh;gpsAt=Date.now();}
- $("mapPos").textContent="موقعك: "+la.toFixed(5)+", "+lo.toFixed(5)+(acc>0?" · دقة "+Math.round(acc)+" م":"");
- if(mapFollow)drawTiles();};
-var lastT=0,lastDraw=0,drawnFrames=0;
+function drawProceduralRoad(W,H,cx,horizon){
+  /* ground & shoulders */
+  var ground=ctx.createLinearGradient(0,horizon,0,H);
+  if(dayPart==="day"){
+    ground.addColorStop(0,"#5b6472");ground.addColorStop(1,"#2f3540");
+  }else if(dayPart==="sunset"){
+    ground.addColorStop(0,"#322430");ground.addColorStop(1,"#18181f");
+  }else{
+    ground.addColorStop(0,"#141824");ground.addColorStop(1,"#0c0f17");
+  }
+  ctx.fillStyle=ground;ctx.fillRect(0,horizon,W,H-horizon);
+
+  var F=H*0.72,CAM=2.1,roadHalf=5.8;
+  var dBot=F*CAM/Math.max(1,H-horizon);
+  var halfBot=F*roadHalf/dBot;
+
+  /* highway asphalt trapezoid */
+  var rd=ctx.createLinearGradient(0,horizon,0,H);
+  if(dayPart==="day"){
+    rd.addColorStop(0,"#525866");rd.addColorStop(1,"#2b303a");
+  }else if(dayPart==="sunset"){
+    rd.addColorStop(0,"#36303d");rd.addColorStop(1,"#191b22");
+  }else{
+    rd.addColorStop(0,"#222733");rd.addColorStop(1,"#12151d");
+  }
+  ctx.fillStyle=rd;
+  ctx.beginPath();
+  ctx.moveTo(cx-6,horizon);ctx.lineTo(cx+6,horizon);
+  ctx.lineTo(cx+halfBot,H);ctx.lineTo(cx-halfBot,H);
+  ctx.closePath();ctx.fill();
+
+  /* subtle moving horizontal asphalt bands for tactile depth & speed feel */
+  var bandCount=18,BAND_LEN=10;
+  var baseBand=Math.floor(roadDist/BAND_LEN)*BAND_LEN;
+  for(var bi=0;bi<bandCount;bi++){
+    var d0=baseBand+bi*BAND_LEN-roadDist+6;
+    var d1=d0+BAND_LEN*0.5;
+    if(d1<=1.5)continue;
+    d0=Math.max(1.5,d0);
+    var y0=horizon+F*CAM/d0,y1=horizon+F*CAM/d1;
+    if(y1>H+20&&y0>H+20)continue;
+    var h0=F*roadHalf/d0,h1=F*roadHalf/d1;
+    /* alternate subtle shoulder strip */
+    ctx.fillStyle=(bi%2===0)?"rgba(255,255,255,.028)":"rgba(0,0,0,.04)";
+    ctx.beginPath();
+    ctx.moveTo(cx-h0,y0);ctx.lineTo(cx+h0,y0);
+    ctx.lineTo(cx+h1,y1);ctx.lineTo(cx-h1,y1);
+    ctx.closePath();ctx.fill();
+  }
+
+  /* solid edge lines + subtle red/white rumble edges */
+  ctx.strokeStyle=dayPart==="day"?"rgba(255,255,255,.78)":"rgba(230,236,245,.62)";
+  [-1,1].forEach(function(side){
+    ctx.lineWidth=3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx+side*4,horizon+1);
+    ctx.lineTo(cx+side*halfBot*0.95,H);
+    ctx.stroke();
+
+    /* guardrail shadow */
+    ctx.strokeStyle="rgba(255,185,66,.22)";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(cx+side*7,horizon+1);
+    ctx.lineTo(cx+side*halfBot*1.08,H);
+    ctx.stroke();
+    ctx.strokeStyle=dayPart==="day"?"rgba(255,255,255,.78)":"rgba(230,236,245,.62)";
+  });
+
+  /* perspective dashed lane dividers (3 lanes -> 2 dashed lines) */
+  var DASH=4.5,GAP=6.5,CYCLE=DASH+GAP;
+  var laneCol=dayPart==="day"?"rgba(255,255,255,.88)":"rgba(248,250,252,.78)";
+  var startD=Math.floor(roadDist/CYCLE)*CYCLE;
+  ctx.fillStyle=laneCol;
+  for(var d=startD-CYCLE;d<roadDist+160;d+=CYCLE){
+    var z0=d-roadDist,z1=z0+DASH;
+    if(z1<=2.0)continue;
+    z0=Math.max(2.0,z0);
+    var py0=horizon+F*CAM/z0,py1=horizon+F*CAM/z1;
+    if(py1<horizon||py1>H)continue;
+    var hw0=F*roadHalf/z0,hw1=F*roadHalf/z1;
+    [-0.33,0.33].forEach(function(lane){
+      var lw0=Math.max(0.8,F*0.11/z0),lw1=Math.max(0.8,F*0.11/z1);
+      ctx.beginPath();
+      ctx.moveTo(cx+lane*hw0-lw0,py0);ctx.lineTo(cx+lane*hw0+lw0,py0);
+      ctx.lineTo(cx+lane*hw1+lw1,py1);ctx.lineTo(cx+lane*hw1-lw1,py1);
+      ctx.closePath();ctx.fill();
+    });
+  }
+
+  /* roadside lamp posts with warm pools (moving in exact meters!) */
+  var POLE_STEP=28;
+  var pStart=Math.floor(roadDist/POLE_STEP)*POLE_STEP;
+  for(var pd=pStart;pd<roadDist+180;pd+=POLE_STEP){
+    var pz=pd-roadDist;
+    if(pz<4||pz>175)continue;
+    var py=horizon+F*CAM/pz;
+    var ph=F*5.8/pz;
+    var pHalf=F*(roadHalf+1.6)/pz;
+    var alpha=Math.max(0.1,Math.min(1,1-pz/190));
+    [-1,1].forEach(function(side){
+      var px=cx+side*pHalf;
+      var arm=side*-F*1.2/pz;
+      ctx.globalAlpha=alpha;
+      ctx.strokeStyle=dayPart==="day"?"#475569":"#334155";
+      ctx.lineWidth=Math.max(1.2,F*0.14/pz);
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-ph);ctx.lineTo(px+arm,py-ph+ph*0.04);ctx.stroke();
+
+      /* lamp glow */
+      if(dayPart!=="day"){
+        var lx=px+arm,ly=py-ph+ph*0.05,lr=Math.max(3,F*0.9/pz);
+        var lg=ctx.createRadialGradient(lx,ly,0.5,lx,ly,lr*2.4);
+        lg.addColorStop(0,"rgba(255,244,200,.95)");
+        lg.addColorStop(0.35,"rgba(255,196,90,.35)");
+        lg.addColorStop(1,"rgba(255,196,90,0)");
+        ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lx,ly,lr*2.4,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    });
+  }
+
+  /* headlight cone on the road ahead of the Sportage at night/sunset */
+  if(dayPart!=="day"){
+    var hg=ctx.createRadialGradient(cx,H*0.72,10,cx,H*0.72,W*0.32);
+    hg.addColorStop(0,"rgba(255,242,204,"+(dayPart==="night"?"0.30":"0.14")+")");
+    hg.addColorStop(1,"rgba(255,242,204,0)");
+    ctx.fillStyle=hg;ctx.fillRect(0,horizon,W,H-horizon);
+  }
+}
+
+function drawScene(t){
+  var W=SW,H=SH,cx=W/2,horizon=H*0.54;
+
+  if(bgImg.complete&&bgImg.naturalWidth){
+    ctx.fillStyle="#241d33";ctx.fillRect(0,0,W,horizon+2);
+    var bw=W,bh=W*bgImg.naturalHeight/bgImg.naturalWidth;
+    if(bh<horizon+30){var sc2=(horizon+30)/bh;bw*=sc2;bh*=sc2;}
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,horizon+2);ctx.clip();
+    try{ctx.filter=DAYFILTER[dayPart];}catch(e){}
+    ctx.drawImage(bgImg,(W-bw)/2,horizon+16-bh,bw,bh);
+    try{ctx.filter="none";}catch(e){}
+    ctx.restore();
+  }else{
+    drawProceduralSkyline(W,H,horizon,t||0);
+  }
+
+  if(roadImg.complete&&roadImg.naturalWidth){
+    var F=H*0.72,CAM=2.1,TILE=36;
+    ctx.fillStyle="#17181c";ctx.fillRect(0,horizon,W,H-horizon);
+    var y=horizon+1;
+    while(y<H){
+      var step=Math.max(1,(y-horizon)*0.03);
+      var dFar=F*CAM/Math.max(1,y-horizon),dNear=F*CAM/Math.max(1,y+step-horizon);
+      var sFar=dFar+roadDist,sNear=dNear+roadDist;
+      var vFar=((sFar%TILE)+TILE)%TILE/TILE*1024;
+      var vNear=((sNear%TILE)+TILE)%TILE/TILE*1024;
+      var half=F*5.5/Math.max(dNear,0.1);
+      var shH=Math.max(1,Math.abs(vFar-vNear));
+      var tilePx=Math.max(24,F*4/Math.max(dNear,0.1));
+      for(var sx=-tilePx;sx<W;sx+=tilePx)
+        ctx.drawImage(roadImg,196,Math.min(vNear,vFar),120,shH,sx,y,tilePx+1,step+1.5);
+      ctx.fillStyle="rgba(10,10,16,.30)";ctx.fillRect(0,y,W,step+1.5);
+      if(vFar>=vNear){
+        ctx.drawImage(roadImg,0,vNear,512,Math.max(1,vFar-vNear),cx-half,y,half*2,step+1.5);
+      }else{
+        var part=(1024-vNear)/(1024-vNear+vFar);
+        ctx.drawImage(roadImg,0,vNear,512,1024-vNear,cx-half,y,half*2,step*part+1);
+        ctx.drawImage(roadImg,0,0,512,Math.max(1,vFar),cx-half,y+step*part,half*2,step*(1-part)+1.5);
+      }
+      y+=step;
+    }
+    var dBot=F*CAM/Math.max(1,H-horizon),halfBot=F*5.5/dBot;
+    ctx.strokeStyle="rgba(210,215,225,.28)";ctx.lineWidth=2;
+    [-1,1].forEach(function(s){
+      ctx.beginPath();ctx.moveTo(cx+s*4,horizon+2);ctx.lineTo(cx+s*halfBot,H);ctx.stroke();
+    });
+    if(dayPart==="sunset"){ctx.fillStyle="rgba(255,130,50,.10)";ctx.fillRect(0,horizon,W,H-horizon);}
+    if(dayPart==="night"){
+      ctx.fillStyle="rgba(4,8,22,.48)";ctx.fillRect(0,horizon,W,H-horizon);
+      var hg=ctx.createRadialGradient(cx,H*0.72,10,cx,H*0.72,W*0.30);
+      hg.addColorStop(0,"rgba(255,240,200,.34)");hg.addColorStop(1,"rgba(255,240,200,0)");
+      ctx.fillStyle=hg;ctx.fillRect(0,horizon,W,H-horizon);
+    }
+    if(dayPart==="day"){ctx.fillStyle="rgba(255,255,255,.06)";ctx.fillRect(0,horizon,W,H-horizon);}
+  }else{
+    drawProceduralRoad(W,H,cx,horizon);
+  }
+
+  /* atmospheric blend at horizon */
+  var fog=ctx.createLinearGradient(0,horizon-10,0,horizon+H*0.18);
+  var fc=dayPart==="day"?"220,232,245":dayPart==="sunset"?"110,60,82":"32,42,68";
+  fog.addColorStop(0,"rgba("+fc+",.65)");
+  fog.addColorStop(0.38,"rgba("+fc+",.26)");
+  fog.addColorStop(1,"rgba("+fc+",0)");
+  ctx.fillStyle=fog;ctx.fillRect(0,horizon-10,W,H*0.18+10);
+
+  /* contact shadow directly under tires */
+  var shY=H*0.725;
+  var shg=ctx.createRadialGradient(cx,shY,4,cx,shY,W*0.115);
+  shg.addColorStop(0,"rgba(0,0,0,.76)");
+  shg.addColorStop(0.55,"rgba(0,0,0,.38)");
+  shg.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=shg;ctx.save();
+  ctx.translate(cx,shY);ctx.scale(1,0.16);ctx.translate(-cx,-shY);
+  ctx.fillRect(cx-W*0.115,shY-W*0.115,W*0.23,W*0.23);
+  ctx.restore();
+
+  /* gentle vignette */
+  var vg=ctx.createRadialGradient(cx,H*0.46,H*0.4,cx,H*0.46,W*0.76);
+  vg.addColorStop(0,"rgba(0,0,0,0)");
+  vg.addColorStop(1,dayPart==="day"?"rgba(0,0,0,.14)":"rgba(0,0,0,.34)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+/* ---- GPS & Compass ---- */
+var targetSpeed=0,shownSpeed=0,gpsSpeed=null,gpsAt=0,lat=null,lon=null,heading=-1;
+var DIRS=["شمال","شمال شرق","شرق","جنوب شرق","جنوب","جنوب غرب","غرب","شمال غرب"];
+function degToDir(deg){return DIRS[Math.round(((deg%360)+360)%360/45)%8];}
+window.onGps=function(la,lo,kmh,acc,brg){
+  lat=la;lon=lo;
+  if(kmh>=0){gpsSpeed=kmh;gpsAt=Date.now();}
+  if(typeof brg==="number"&&brg>=0){
+    heading=brg;
+    $("compassDir").textContent=degToDir(brg);
+    $("compassDeg").textContent=Math.round(brg)+"°";
+    var ma=$("markerArrow");
+    if(ma)ma.setAttribute("transform","rotate("+Math.round(brg)+" 24 24)");
+  }
+  $("mapPos").textContent="موقعك: "+la.toFixed(5)+", "+lo.toFixed(5)+(acc>0?" · دقة "+Math.round(acc)+" م":"");
+  if(mapFollow&&$("scr-map").classList.contains("open"))drawTiles();
+};
+
+/* ---- animation loop & overspeed monitor ---- */
+var lastT=0,lastDraw=0,drawnFrames=0,lastOverAlert=0,wasOverspeed=false,lastTripUi=0;
 window.__roadState={offset:0,speed:0,frames:0};
-function frame(t){requestAnimationFrame(frame);
- if(document.hidden)return;
- if(document.querySelector(".screen.open")){lastT=t;return;} /* pause off-home */
- var dt=lastT?Math.min(0.1,(t-lastT)/1000):0.016;lastT=t;
- var gpsFresh=gpsSpeed!==null&&(Date.now()-gpsAt<6000);
- targetSpeed=gpsFresh?gpsSpeed:parseFloat($("demoSpeed").value);
- $("speedSrc").textContent=gpsFresh?"GPS حقيقي":"تجريبي — لا إشارة GPS";
- /* smooth accel/decel: max +28 km/h per s up, -50 down (braking) */
- var diff=targetSpeed-shownSpeed,step=(diff>0?28:50)*dt;
- shownSpeed+=Math.max(-step,Math.min(step,diff));
- if(Math.abs(targetSpeed-shownSpeed)<0.05)shownSpeed=targetSpeed;
- roadDist+=shownSpeed/3.6*dt;
- if(t-lastDraw<33)return; /* ~30fps scene: kind to the weak head unit */
- lastDraw=t;drawnFrames++;
- drawGauge(Math.max(0,Math.min(260,shownSpeed)),t);
- $("speedVal").textContent=Math.round(shownSpeed);
- drawScene();
- var bob=shownSpeed>2?Math.sin(t/(150-Math.min(90,shownSpeed)))*Math.min(2.2,shownSpeed/45):0;
- var sway=shownSpeed>2?Math.sin(t/700)*Math.min(0.35,shownSpeed/300):0;
- $("carWrap").style.transform="translateX(-50%) translateY("+bob.toFixed(2)+"px) rotate("+sway.toFixed(3)+"deg)";
- var braking=(targetSpeed<shownSpeed-3)?0.9:(dayPart==="night"&&shownSpeed>0?0.35:0.08);
- $("brakeL").style.opacity=braking;$("brakeR").style.opacity=braking;
- window.__roadState.offset=roadDist;window.__roadState.speed=shownSpeed;
- window.__roadState.frames=drawnFrames;}
+function frame(t){
+  requestAnimationFrame(frame);
+  if(document.hidden){lastT=t;return;}
+  var dt=lastT?Math.min(0.1,(t-lastT)/1000):0.016;lastT=t;
+
+  var gpsFresh=gpsSpeed!==null&&(Date.now()-gpsAt<6000);
+  targetSpeed=gpsFresh?gpsSpeed:parseFloat($("demoSpeed").value)||0;
+  $("speedSrc").textContent=gpsFresh?"GPS حقيقي":"تجريبي — لا إشارة GPS";
+  $("gpsDot").className="gpsDot"+(gpsFresh?" live":"");
+
+  /* smooth accel/decel */
+  var diff=targetSpeed-shownSpeed,step=(diff>0?28:50)*dt;
+  shownSpeed+=Math.max(-step,Math.min(step,diff));
+  if(Math.abs(targetSpeed-shownSpeed)<0.05)shownSpeed=targetSpeed;
+
+  var distStep=shownSpeed/3.6*dt;
+  roadDist+=distStep;
+  if(shownSpeed>1){
+    trip.distM+=distStep;
+    trip.driveSec+=dt;
+    if(shownSpeed>trip.maxSpeed)trip.maxSpeed=shownSpeed;
+  }
+
+  /* overspeed detection with cooldown */
+  var over=shownSpeed>LIMIT+0.5;
+  document.body.classList.toggle("overspeed",over);
+  if(over&&settings.overspeedOn!==false&&(!wasOverspeed||Date.now()-lastOverAlert>18000)){
+    lastOverAlert=Date.now();
+    playAlert("overspeed");
+  }
+  wasOverspeed=over;
+
+  $("mapSpeedVal").textContent=Math.round(shownSpeed);
+  window.__roadState.offset=roadDist;
+  window.__roadState.speed=shownSpeed;
+
+  if(t-lastTripUi>500){lastTripUi=t;updateTripUI();}
+
+  /* pause heavy home canvas drawing when another screen covers it */
+  if(document.querySelector(".screen.open"))return;
+  if(t-lastDraw<33)return;
+  lastDraw=t;drawnFrames++;
+  window.__roadState.frames=drawnFrames;
+
+  drawGauge(Math.max(0,Math.min(260,shownSpeed)));
+  $("speedVal").textContent=Math.round(shownSpeed);
+  drawScene(t);
+
+  var bob=shownSpeed>2?Math.sin(t/(150-Math.min(90,shownSpeed)))*Math.min(2.2,shownSpeed/45):0;
+  var sway=shownSpeed>2?Math.sin(t/700)*Math.min(0.35,shownSpeed/300):0;
+  carWrap.style.transform="translateX(-50%) translateY("+bob.toFixed(2)+"px) rotate("+sway.toFixed(3)+"deg)";
+  var braking=(targetSpeed<shownSpeed-3)?0.92:(over?0.75:(dayPart==="night"&&shownSpeed>0?0.36:0.08));
+  $("brakeL").style.opacity=braking;$("brakeR").style.opacity=braking;
+}
 requestAnimationFrame(frame);
 
-/* ---- audio: dua, alerts, music ducking ---- */
-var dua=$("duaAudio"),alertA=$("alertAudio"),music=$("musicAudio"),alertQueue=[];
-function duck(on){music.volume=on?0.08:1;}
-function playDua(){alertA.pause();alertQueue=[];duck(true);
- dua.volume=1;try{dua.currentTime=0;}catch(e){}
- var pr=dua.play();
- if(pr&&pr.then)pr.then(function(){$("duaState").textContent="· يُقرأ الآن";})
-  .catch(function(){toast("اضغط إعادة الدعاء لتشغيله");});}
-dua.addEventListener("ended",function(){$("duaState").textContent="";duck(false);nextAlert();});
-$("duaReplay").addEventListener("click",playDua);
-$("duaStop").addEventListener("click",function(){dua.pause();$("duaState").textContent="";duck(false);toast("توقف الدعاء");});
-var ALERTS={"door-driver":"باب السائق مفتوح","door-front-passenger":"باب الراكب الأمامي مفتوح",
- "door-rear-right":"الباب الخلفي الأيمن مفتوح","door-rear-left":"الباب الخلفي الأيسر مفتوح",
- "trunk":"الشنطة مفتوحة","camera":"تنبيه كاميرا مراقبة","overspeed":"تجاوزت حد السرعة"};
-function playAlert(key){if(!dua.paused){alertQueue.push(key);toast("تنبيه بعد انتهاء الدعاء: "+ALERTS[key]);return;}
- duck(true);alertA.src="audio/alert-"+key+".mp3";alertA.volume=($("vol").value)/100;
- var pr=alertA.play();if(pr&&pr.catch)pr.catch(function(){});
- toast(ALERTS[key]);}
+/* ---- Web Audio chime fallback (works even without MP3 assets) ---- */
+var audioCtx=null;
+function beepChime(key){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var vol=Math.max(0.05,($("vol").value/100)*0.22);
+    var patterns={
+      "overspeed":[[880,0,0.12],[880,0.16,0.12],[1046,0.32,0.18]],
+      "camera":[[660,0,0.12],[990,0.15,0.22]],
+      "trunk":[[440,0,0.18],[330,0.22,0.24]]
+    };
+    var notes=patterns[key]||[[587,0,0.14],[440,0.18,0.18]];
+    var now=audioCtx.currentTime;
+    notes.forEach(function(n){
+      var osc=audioCtx.createOscillator(),gn=audioCtx.createGain();
+      osc.type=key==="overspeed"?"triangle":"sine";
+      osc.frequency.setValueAtTime(n[0],now+n[1]);
+      gn.gain.setValueAtTime(0.001,now+n[1]);
+      gn.gain.linearRampToValueAtTime(vol,now+n[1]+0.02);
+      gn.gain.exponentialRampToValueAtTime(0.001,now+n[1]+n[2]);
+      osc.connect(gn);gn.connect(audioCtx.destination);
+      osc.start(now+n[1]);osc.stop(now+n[1]+n[2]+0.03);
+    });
+  }catch(e){}
+}
+
+/* ---- audio: dua, alerts, safe music ducking ---- */
+var dua=$("duaAudio"),alertA=$("alertAudio"),music=$("musicAudio"),alertQueue=[],duckTimer=null;
+function duck(on){
+  music.volume=on?Math.max(0,userMusicVol*0.1):userMusicVol;
+  clearTimeout(duckTimer);
+  if(on){
+    /* safety release so missing/broken audio can NEVER leave music stuck quiet */
+    duckTimer=setTimeout(function(){
+      if(dua.paused&&alertA.paused){music.volume=userMusicVol;nextAlert();}
+    },4500);
+  }
+}
+function finishDua(){
+  $("duaState").textContent="";
+  duck(false);
+  nextAlert();
+}
+function playDua(){
+  alertA.pause();alertQueue=[];duck(true);
+  dua.volume=Math.min(1,($("vol").value)/100);
+  try{dua.currentTime=0;}catch(e){}
+  var pr=dua.play();
+  if(pr&&pr.then){
+    pr.then(function(){$("duaState").textContent="· يُقرأ الآن";})
+      .catch(function(){
+        $("duaState").textContent="· بدون صوت";
+        duck(false);nextAlert();
+      });
+  }
+}
+dua.addEventListener("ended",finishDua);
+dua.addEventListener("error",function(){$("duaState").textContent="";duck(false);nextAlert();});
+$("duaReplay").addEventListener("click",function(){playDua();});
+$("duaStop").addEventListener("click",function(){dua.pause();finishDua();toast("توقف الدعاء");});
+$("duaToggle").addEventListener("click",function(){
+  var c=$("duaCard").classList.toggle("compact");
+  this.textContent=c?"عرض النص":"تصغير";
+  settings.duaCompact=c;save();
+});
+
+var ALERTS={
+  "door-driver":"باب السائق مفتوح",
+  "door-front-passenger":"باب الراكب الأمامي مفتوح",
+  "door-rear-right":"الباب الخلفي الأيمن مفتوح",
+  "door-rear-left":"الباب الخلفي الأيسر مفتوح",
+  "trunk":"الشنطة مفتوحة",
+  "camera":"تنبيه كاميرا مراقبة",
+  "overspeed":"تجاوزت حد السرعة"
+};
+function playAlert(key){
+  if(!dua.paused){
+    alertQueue.push(key);
+    toast("تنبيه بعد انتهاء الدعاء: "+ALERTS[key]);
+    return;
+  }
+  duck(true);
+  alertA.src="audio/alert-"+key+".mp3";
+  alertA.volume=($("vol").value)/100;
+  var pr=alertA.play();
+  if(pr&&pr.catch){
+    pr.catch(function(){
+      beepChime(key);
+      setTimeout(function(){duck(false);nextAlert();},650);
+    });
+  }
+  toast(ALERTS[key]);
+}
 function nextAlert(){if(alertQueue.length)playAlert(alertQueue.shift());}
 alertA.addEventListener("ended",function(){duck(false);nextAlert();});
+alertA.addEventListener("error",function(){
+  setTimeout(function(){if(alertA.paused){duck(false);nextAlert();}},650);
+});
 if(settings.duaAuto!==false)setTimeout(playDua,700);
 
-/* ---- doors ---- */
+/* ---- doors (interactive SVG + test buttons + home badge) ---- */
+var doorKeys=Object.keys(ALERTS).slice(0,5);
 var doorTests=$("doorTests");
-Object.keys(ALERTS).slice(0,5).forEach(function(k){var b=document.createElement("button");
- b.textContent="اختبار: "+ALERTS[k];
- b.addEventListener("click",function(){showDoor(k);});doorTests.appendChild(b);});
-function showDoor(k){document.querySelectorAll(".doorPart").forEach(function(d){d.classList.remove("open");});
- var d=$("d-"+k);if(d)d.classList.add("open");$("doorName").textContent=ALERTS[k];playAlert(k);
- setTimeout(function(){if(d)d.classList.remove("open");$("doorName").textContent="";},6000);}
+function refreshDoorStatus(){
+  var openEls=document.querySelectorAll(".doorPart.open");
+  var navBtn=$("navDoorsBtn"),homeAlert=$("homeDoorAlert"),dn=$("doorName");
+  if(openEls.length>0){
+    var firstKey=openEls[0].getAttribute("data-door");
+    var msg=openEls.length===1?ALERTS[firstKey]:(openEls.length+" أبواب مفتوحة");
+    dn.textContent="⚠ "+msg;dn.className="warn";
+    homeAlert.textContent="⚠ "+msg;homeAlert.classList.add("show");
+    navBtn.classList.add("hasAlert");
+  }else{
+    dn.textContent="✓ جميع الأبواب مغلقة";dn.className="";
+    homeAlert.classList.remove("show");
+    navBtn.classList.remove("hasAlert");
+  }
+}
+function showDoor(k){
+  document.querySelectorAll(".doorPart").forEach(function(d){d.classList.remove("open");});
+  var d=$("d-"+k);
+  if(d)d.classList.add("open");
+  refreshDoorStatus();
+  playAlert(k);
+}
+doorKeys.forEach(function(k){
+  var b=document.createElement("button");
+  b.type="button";
+  b.textContent="اختبار: "+ALERTS[k];
+  b.addEventListener("click",function(){showDoor(k);});
+  doorTests.appendChild(b);
+  var part=$("d-"+k);
+  if(part){
+    part.addEventListener("click",function(){
+      if(part.classList.contains("open")){part.classList.remove("open");refreshDoorStatus();}
+      else showDoor(k);
+    });
+  }
+});
+$("doorCloseAll").addEventListener("click",function(){
+  document.querySelectorAll(".doorPart").forEach(function(d){d.classList.remove("open");});
+  refreshDoorStatus();toast("تم إغلاق جميع الأبواب");
+});
+$("homeDoorAlert").addEventListener("click",function(){window.showScreen("scr-doors");});
 
 /* ---- settings ---- */
-$("themeSel").addEventListener("change",function(){document.body.dataset.theme=this.value;settings.theme=this.value;save();refreshAccent();toast("تم تغيير الثيم");});
+$("themeSel").addEventListener("change",function(){
+  document.body.dataset.theme=this.value;settings.theme=this.value;save();
+  refreshAccent();toast("تم تغيير الثيم");
+});
+$("skyMode").addEventListener("change",function(){
+  settings.skyMode=this.value;save();skyPart();toast("تم تحديث أجواء السماء");
+});
+$("brightness").addEventListener("input",function(){
+  $("brightVal").textContent=this.value+"%";
+  $("dimmer").style.opacity=((100-parseInt(this.value,10))/100*0.72).toFixed(2);
+  settings.brightness=+this.value;save();
+});
+$("overspeedOn").addEventListener("change",function(){settings.overspeedOn=this.checked;save();});
 $("duaAuto").addEventListener("change",function(){settings.duaAuto=this.checked;save();});
-$("vol").addEventListener("input",function(){$("volVal").textContent=this.value+"%";settings.vol=+this.value;save();});
-$("demoSpeed").addEventListener("input",function(){$("demoVal").textContent=this.value;settings.demoSpeed=+this.value;save();});
+$("vol").addEventListener("input",function(){
+  $("volVal").textContent=this.value+"%";settings.vol=+this.value;save();
+});
+$("demoSpeed").addEventListener("input",function(){
+  $("demoVal").textContent=this.value;settings.demoSpeed=+this.value;save();
+});
+
 var st=$("soundTests");
-var duaBtn=document.createElement("button");duaBtn.textContent="دعاء الركوب";
+var duaBtn=document.createElement("button");duaBtn.type="button";duaBtn.textContent="دعاء الركوب";
 duaBtn.addEventListener("click",playDua);st.appendChild(duaBtn);
-Object.keys(ALERTS).forEach(function(k){var b=document.createElement("button");
- b.textContent=ALERTS[k];b.addEventListener("click",function(){playAlert(k);});st.appendChild(b);});
+Object.keys(ALERTS).forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.textContent=ALERTS[k];
+  b.addEventListener("click",function(){playAlert(k);});st.appendChild(b);
+});
 
-/* ---- music ---- */
-var tracks=[],trackIdx=-1;
-$("musicFiles").addEventListener("change",function(){tracks=[];
- for(var i=0;i<this.files.length;i++)
-  tracks.push({name:this.files[i].name,url:URL.createObjectURL(this.files[i])});
- renderPlaylist();if(tracks.length)playTrack(0);});
-function renderPlaylist(){var pl=$("playlist");pl.innerHTML="";
- tracks.forEach(function(t,i){var d=document.createElement("div");d.textContent=(i+1)+". "+t.name;
-  if(i===trackIdx)d.className="playing";
-  d.addEventListener("click",function(){playTrack(i);});pl.appendChild(d);});}
-function playTrack(i){if(!tracks.length)return;trackIdx=(i+tracks.length)%tracks.length;
- music.src=tracks[trackIdx].url;var pr=music.play();if(pr&&pr.catch)pr.catch(function(){});
- $("nowPlaying").textContent="الآن: "+tracks[trackIdx].name;renderPlaylist();}
-$("mPlay").addEventListener("click",function(){if(!tracks.length){toast("اختر ملفات موسيقى أولاً");return;}
- if(music.paused)music.play();else music.pause();});
-$("mNext").addEventListener("click",function(){if(tracks.length)playTrack(trackIdx+1);else toast("اختر ملفات موسيقى أولاً");});
-$("mPrev").addEventListener("click",function(){if(tracks.length)playTrack(trackIdx-1);else toast("اختر ملفات موسيقى أولاً");});
-music.addEventListener("ended",function(){playTrack(trackIdx+1);});
+/* ---- music player (seek, volume, shuffle, repeat, URL cleanup) ---- */
+var tracks=[],trackIdx=-1,isSeeking=false;
+function clearTracks(){
+  tracks.forEach(function(t){try{URL.revokeObjectURL(t.url);}catch(e){}});
+  tracks=[];trackIdx=-1;music.pause();music.removeAttribute("src");
+  $("nowPlaying").textContent="لم تُختر ملفات بعد.";
+  $("curTime").textContent="00:00";$("durTime").textContent="00:00";$("seekBar").value=0;
+  renderPlaylist();
+}
+$("musicFiles").addEventListener("change",function(){
+  if(!this.files||!this.files.length)return;
+  clearTracks();
+  for(var i=0;i<this.files.length;i++){
+    tracks.push({name:this.files[i].name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(this.files[i])});
+  }
+  renderPlaylist();if(tracks.length)playTrack(0);
+});
+$("mClear").addEventListener("click",function(){clearTracks();toast("تم مسح القائمة");});
+function renderPlaylist(){
+  var pl=$("playlist");pl.innerHTML="";
+  $("plCount").textContent=tracks.length;
+  if(!tracks.length){
+    var empty=document.createElement("div");empty.className="note";
+    empty.style.background="none";empty.style.cursor="default";
+    empty.textContent="أضف ملفات MP3 أو M4A أو WAV للبدء.";
+    pl.appendChild(empty);return;
+  }
+  tracks.forEach(function(t,i){
+    var d=document.createElement("div");
+    d.textContent=(i===trackIdx?"▶ ":"")+(i+1)+". "+t.name;
+    if(i===trackIdx)d.className="playing";
+    d.addEventListener("click",function(){playTrack(i);});
+    pl.appendChild(d);
+  });
+}
+function playTrack(i){
+  if(!tracks.length)return;
+  trackIdx=(i%tracks.length+tracks.length)%tracks.length;
+  music.src=tracks[trackIdx].url;
+  music.volume=userMusicVol;
+  var pr=music.play();if(pr&&pr.catch)pr.catch(function(){});
+  $("nowPlaying").textContent="الآن: "+tracks[trackIdx].name;
+  renderPlaylist();
+}
+function nextTrackIndex(step){
+  if(tracks.length<=1)return 0;
+  if(isShuffle){
+    var r=Math.floor(Math.random()*(tracks.length-1));
+    return r>=trackIdx?r+1:r;
+  }
+  return (trackIdx+step+tracks.length)%tracks.length;
+}
+$("mPlay").addEventListener("click",function(){
+  if(!tracks.length){toast("اختر ملفات موسيقى أولاً");return;}
+  if(music.paused){var pr=music.play();if(pr&&pr.catch)pr.catch(function(){});}
+  else music.pause();
+});
+$("mNext").addEventListener("click",function(){
+  if(tracks.length)playTrack(nextTrackIndex(1));else toast("اختر ملفات موسيقى أولاً");
+});
+$("mPrev").addEventListener("click",function(){
+  if(tracks.length)playTrack(nextTrackIndex(-1));else toast("اختر ملفات موسيقى أولاً");
+});
+$("mShuffle").addEventListener("click",function(){
+  isShuffle=!isShuffle;settings.shuffle=isShuffle;save();
+  this.textContent="🔀 عشوائي: "+(isShuffle?"مفعّل":"مطفأ");
+  this.classList.toggle("active-pill",isShuffle);
+});
+function refreshRepeatBtn(){
+  var labels={all:"الكل",one:"واحد",off:"مطفأ"};
+  $("mRepeat").textContent="🔁 تكرار: "+labels[repeatMode];
+  $("mRepeat").classList.toggle("active-pill",repeatMode!=="off");
+}
+$("mRepeat").addEventListener("click",function(){
+  repeatMode=repeatMode==="all"?"one":repeatMode==="one"?"off":"all";
+  settings.repeat=repeatMode;save();refreshRepeatBtn();
+});
+if(isShuffle){$("mShuffle").textContent="🔀 عشوائي: مفعّل";$("mShuffle").classList.add("active-pill");}
+refreshRepeatBtn();
 
-/* ---- internal OSM map (own tile renderer, no Google) ---- */
-var zoom=15,mapFollow=true,centerLat=24.7136,centerLon=46.6753;
-function tileXY(la,lo,z){var n=Math.pow(2,z),x=(lo+180)/360*n,
- r=la*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;return[x,y];}
-function drawTiles(){var box=$("mapBox"),W=box.clientWidth,H=box.clientHeight;if(!W)return;
- if(mapFollow&&lat!==null){centerLat=lat;centerLon=lon;}
- var c=tileXY(centerLat,centerLon,zoom),cx=c[0]*256,cy=c[1]*256;
- var x0=Math.floor((cx-W/2)/256),x1=Math.floor((cx+W/2)/256),
-     y0=Math.floor((cy-H/2)/256),y1=Math.floor((cy+H/2)/256),max=Math.pow(2,zoom);
- var html="";
- for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){
-  if(y<0||y>=max)continue;var tx=((x%max)+max)%max;
-  html+='<img src="https://tile.openstreetmap.org/'+zoom+"/"+tx+"/"+y+'.png" style="left:'+
-   Math.round(x*256-(cx-W/2))+"px;top:"+Math.round(y*256-(cy-H/2))+'px" alt="">';}
- $("tiles").innerHTML=html;
- $("marker").style.display=(lat!==null)?"block":"none";}
+$("musicVol").addEventListener("input",function(){
+  userMusicVol=this.value/100;
+  $("musicVolVal").textContent=this.value+"%";
+  if(dua.paused&&alertA.paused)music.volume=userMusicVol;
+  settings.musicVol=userMusicVol;save();
+});
+music.addEventListener("timeupdate",function(){
+  if(!isSeeking&&music.duration>0){
+    $("seekBar").value=(music.currentTime/music.duration)*100;
+    $("curTime").textContent=fmtDur(music.currentTime);
+    $("durTime").textContent=fmtDur(music.duration);
+  }
+});
+$("seekBar").addEventListener("input",function(){
+  isSeeking=true;
+  if(music.duration>0)$("curTime").textContent=fmtDur((this.value/100)*music.duration);
+});
+$("seekBar").addEventListener("change",function(){
+  if(music.duration>0)music.currentTime=(this.value/100)*music.duration;
+  isSeeking=false;
+});
+music.addEventListener("ended",function(){
+  if(!tracks.length)return;
+  if(repeatMode==="one")playTrack(trackIdx);
+  else if(repeatMode==="all"||trackIdx<tracks.length-1)playTrack(nextTrackIndex(1));
+});
+
+/* ---- internal OSM map (smooth DOM tile reuse + true Web Mercator drag + wheel zoom) ---- */
+var zoom=15,mapFollow=true,centerLat=24.7136,centerLon=46.6753,tileCache={};
+function tileXY(la,lo,z){
+  var n=Math.pow(2,z),x=(lo+180)/360*n;
+  var r=Math.max(-85.0511,Math.min(85.0511,la))*Math.PI/180;
+  var y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+  return[x,y];
+}
+function xyToLatLon(x,y,z){
+  var n=Math.pow(2,z);
+  var lo=x/n*360-180;
+  var a=Math.PI-2*Math.PI*y/n;
+  var la=180/Math.PI*Math.atan(0.5*(Math.exp(a)-Math.exp(-a)));
+  return[Math.max(-85.0511,Math.min(85.0511,la)),lo];
+}
+function drawTiles(){
+  var box=$("mapBox"),W=box.clientWidth,H=box.clientHeight;
+  if(!W||!H)return;
+  if(mapFollow&&lat!==null){centerLat=lat;centerLon=lon;}
+  var c=tileXY(centerLat,centerLon,zoom),cx=c[0]*256,cy=c[1]*256;
+  var x0=Math.floor((cx-W/2)/256),x1=Math.floor((cx+W/2)/256);
+  var y0=Math.floor((cy-H/2)/256),y1=Math.floor((cy+H/2)/256);
+  var max=Math.pow(2,zoom),tilesEl=$("tiles"),needed={};
+
+  for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){
+    if(y<0||y>=max)continue;
+    var tx=((x%max)+max)%max;
+    var key=zoom+"/"+tx+"/"+y+"/"+x;
+    needed[key]=true;
+    var img=tileCache[key];
+    if(!img){
+      img=document.createElement("img");
+      img.alt="";img.draggable=false;
+      img.src="https://tile.openstreetmap.org/"+zoom+"/"+tx+"/"+y+".png";
+      img.onerror=function(){this.style.opacity="0";};
+      tilesEl.appendChild(img);
+      tileCache[key]=img;
+    }
+    img.style.left=Math.round(x*256-(cx-W/2))+"px";
+    img.style.top=Math.round(y*256-(cy-H/2))+"px";
+  }
+  Object.keys(tileCache).forEach(function(k){
+    if(!needed[k]){
+      if(tileCache[k].parentNode)tileCache[k].parentNode.removeChild(tileCache[k]);
+      delete tileCache[k];
+    }
+  });
+  $("marker").style.display="flex";
+  $("mapStatus").textContent="مستوى التقريب: "+zoom+" · المتابعة: "+(mapFollow?"مفعّلة":"حرّة");
+}
 window.drawTiles=drawTiles;
+
 $("zoomIn").addEventListener("click",function(){zoom=Math.min(18,zoom+1);drawTiles();toast("تكبير الخريطة "+zoom);});
 $("zoomOut").addEventListener("click",function(){zoom=Math.max(5,zoom-1);drawTiles();toast("تصغير الخريطة "+zoom);});
-$("mapCenter").addEventListener("click",function(){mapFollow=true;drawTiles();
- toast(lat!==null?"تم توسيط موقعك":"لا موقع GPS بعد — الخريطة على الرياض تجريبياً");});
+$("mapCenter").addEventListener("click",function(){
+  mapFollow=true;
+  if(lat===null){centerLat=24.7136;centerLon=46.6753;}
+  drawTiles();
+  toast(lat!==null?"تم توسيط موقعك":"لا موقع GPS بعد — الخريطة على الرياض تجريبياً");
+});
+
 var drag=null;
-$("mapBox").addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,la:centerLat,lo:centerLon};});
-$("mapBox").addEventListener("pointermove",function(e){if(!drag)return;
- var scale=360/(256*Math.pow(2,zoom));
- centerLon=drag.lo-(e.clientX-drag.x)*scale;
- centerLat=drag.la+(e.clientY-drag.y)*scale*0.8;mapFollow=false;drawTiles();});
-$("mapBox").addEventListener("pointerup",function(){drag=null;});
+$("mapBox").addEventListener("pointerdown",function(e){
+  if(e.target.closest("#mapInfo")||e.target.closest("#mapHudLeft"))return;
+  var c=tileXY(centerLat,centerLon,zoom);
+  drag={x:e.clientX,y:e.clientY,cx:c[0]*256,cy:c[1]*256};
+});
+window.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var ncx=drag.cx-(e.clientX-drag.x);
+  var ncy=drag.cy-(e.clientY-drag.y);
+  var ll=xyToLatLon(ncx/256,ncy/256,zoom);
+  centerLat=ll[0];centerLon=ll[1];
+  mapFollow=false;drawTiles();
+});
+window.addEventListener("pointerup",function(){drag=null;});
+window.addEventListener("pointercancel",function(){drag=null;});
+$("mapBox").addEventListener("wheel",function(e){
+  e.preventDefault();
+  zoom=Math.max(5,Math.min(18,zoom+(e.deltaY<0?1:-1)));
+  drawTiles();
+},{passive:false});
 window.addEventListener("resize",drawTiles);
+
+/* ---- helpful steering-wheel / keyboard shortcuts ---- */
+window.addEventListener("keydown",function(e){
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;
+  if(e.code==="Space"&&tracks.length){e.preventDefault();$("mPlay").click();}
+  else if(e.code==="ArrowRight"&&tracks.length)$("mNext").click();
+  else if(e.code==="ArrowLeft"&&tracks.length)$("mPrev").click();
+  else if(e.key==="m"||e.key==="M")window.showScreen("scr-map");
+  else if(e.key==="h"||e.key==="H"||e.key==="Escape")window.showScreen("");
+});
 </script>
 </body>
 </html>
