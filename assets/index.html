@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سبورتاجي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{--accent:#f5b942;--panel:rgba(10,14,24,.78);--text:#fff;--muted:#c9d4e6;--danger:#ff4d4d}
+body[data-theme=gold]{--accent:#f5b942}body[data-theme=blue]{--accent:#35b6ff}
+body[data-theme=red]{--accent:#ff5252}body[data-theme=teal]{--accent:#2ee6c8}
+body[data-theme=light]{--accent:#b7791f;--panel:rgba(255,255,255,.9);--text:#14202e;--muted:#44566b}
+html,body{height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:#0a0f18}
+#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{position:fixed;inset:0;pointer-events:none}
+#gauge text{paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:5px}
+#gauge{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:min(49vw,500px);height:auto;filter:drop-shadow(0 0 14px rgba(0,0,0,.45))}
+#carWrap{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:min(18.5vw,190px);pointer-events:none}
+#carImg{display:block;width:100%;filter:drop-shadow(0 14px 12px rgba(0,0,0,.55))}
+.brake{position:absolute;top:47%;width:17%;height:11%;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse,rgba(255,45,35,.95),rgba(255,45,35,0) 70%)}
+#brakeL{left:4%}#brakeR{right:4%}
+#speedNum{position:absolute;left:50%;bottom:11%;z-index:5;transform:translateX(-50%);text-align:center}
+#speedNum b{font-size:50px;line-height:1;text-shadow:0 3px 12px #000}
+#speedNum span{display:block;font-size:15px;color:var(--muted)}
+.card{position:absolute;background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:16px;
+ padding:12px 14px;pointer-events:auto;z-index:10}
+#duaCard{top:10px;right:10px;width:264px}
+#duaCard h3{color:var(--accent);font-size:17px;margin-bottom:6px}
+#duaText{font-size:14.5px;line-height:1.85;max-height:150px;overflow:auto}
+#limitCard{top:10px;left:10px;text-align:center;width:132px}
+#limitCircle{width:62px;height:62px;margin:4px auto;border:8px solid #e33;border-radius:50%;background:#fff;color:#111;
+ display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800}
+.demo{font-size:11px;color:#ffd166;border:1px dashed #ffd166;border-radius:8px;padding:2px 6px;display:inline-block;margin-top:4px}
+#camChip{margin-top:8px;font-size:14px}
+button{background:var(--accent);color:#141414;border:0;border-radius:12px;padding:12px 16px;min-height:52px;
+ font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;pointer-events:auto}
+button.ghost{background:rgba(255,255,255,.16);color:var(--text);border:1px solid rgba(255,255,255,.35)}
+button:active{transform:scale(.96);filter:brightness(1.15)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#nav{position:fixed;bottom:0;left:0;right:0;height:64px;display:flex;gap:6px;padding:7px;background:rgba(5,8,14,.92);z-index:40}
+#nav button{flex:1;font-size:18px;min-height:50px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+#nav button.active{background:var(--accent);color:#141414}
+.screen{position:fixed;inset:0;bottom:64px;background:rgba(7,11,19,.96);z-index:30;padding:18px 22px;overflow:auto;display:none}
+body[data-theme=light] .screen{background:rgba(240,244,248,.98)}
+.screen.open{display:block}
+.screen h2{color:var(--accent);margin-bottom:12px;font-size:26px}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.grid button{min-width:180px;padding:14px}
+label{font-size:17px;display:block;margin:14px 0 6px}
+input[type=range]{width:300px;height:36px;accent-color:var(--accent)}
+input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+select{font-size:18px;padding:10px;border-radius:10px;font-family:inherit;min-height:50px}
+#mapBox{position:absolute;inset:64px 0 0 0;overflow:hidden;background:#dbe7d4;touch-action:none}
+#tiles{position:absolute;left:0;top:0}
+#tiles img{position:absolute;width:256px;height:256px}
+#marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;z-index:5;text-shadow:0 2px 6px #000}
+#mapInfo{position:absolute;top:72px;right:14px;z-index:6;width:300px}
+#doorSvg{width:198px;display:block;margin:0 auto}
+.doorPart{fill:#8a5a33;stroke:#2b1c10;stroke-width:2;transition:fill .2s}
+.doorPart.open{fill:#ff2d2d}
+#doorName{text-align:center;font-size:22px;font-weight:800;color:var(--danger);min-height:32px}
+#playlist{margin-top:12px;font-size:16px;line-height:2}
+#playlist div{padding:6px 10px;border-radius:8px;cursor:pointer}
+#playlist div.playing{background:rgba(255,255,255,.16);color:var(--accent)}
+.note{color:var(--muted);font-size:14px;line-height:1.8;margin-top:10px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);color:#fff;
+ padding:12px 22px;border-radius:14px;font-size:17px;z-index:60;display:none;border:1px solid var(--accent);pointer-events:none}
+@media (max-height:620px){#duaText{max-height:96px;font-size:13px}#speedNum b{font-size:46px}#carWrap{bottom:24%}}
+</style>
+</head>
+<body data-theme="gold">
+<canvas id="scene"></canvas>
+<div id="stage">
+  <svg id="gauge" viewBox="0 0 600 355"></svg>
+  <div id="carWrap"><img id="carImg" src="car-rear.png" alt="سبورتاج 2015 من الخلف"><span class="brake" id="brakeL"></span><span class="brake" id="brakeR"></span></div>
+  <div id="speedNum"><b id="speedVal">0</b><span>كم/ساعة · <span id="speedSrc">بانتظار GPS</span></span></div>
+
+  <div class="card" id="duaCard">
+    <h3>دعاء الركوب <span id="duaState"></span></h3>
+    <div id="duaText">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.</div>
+    <div class="row"><button id="duaReplay">إعادة الدعاء</button><button class="ghost" id="duaStop">إيقاف</button></div>
+  </div>
+
+  <div class="card" id="limitCard">
+    <div>حد الطريق</div><div id="limitCircle">80</div>
+    <div id="camChip">📷 كاميرا بعد 500 م</div>
+    <span class="demo">بيانات تجريبية</span>
+  </div>
+</div>
+
+<section class="screen" id="scr-map">
+  <h2>الخريطة الداخلية</h2>
+  <div id="mapBox"><div id="tiles"></div><div id="marker">🚙</div>
+    <div class="card" id="mapInfo"><div id="mapPos">لا يوجد موقع GPS بعد</div>
+    <div class="row"><button id="mapCenter">توسيط موقعي</button><button class="ghost" id="zoomIn">+</button><button class="ghost" id="zoomOut">−</button></div>
+    <div class="note">خريطة OpenStreetMap داخل التطبيق، لا تفتح خرائط قوقل. بلاطات الخريطة تحتاج إنترنت في هذا الإصدار.</div></div>
+  </div>
+</section>
+
+<section class="screen" id="scr-music">
+  <h2>مشغّل الموسيقى الداخلي</h2>
+  <label>اختر ملفات صوتية من الشاشة أو الهاتف أو USB:</label>
+  <input type="file" id="musicFiles" accept="audio/*" multiple style="font-size:17px;min-height:50px">
+  <div class="row"><button id="mPlay">تشغيل / إيقاف</button><button class="ghost" id="mNext">التالي</button><button class="ghost" id="mPrev">السابق</button></div>
+  <div id="nowPlaying" class="note">لم تُختر ملفات بعد. تنخفض الموسيقى تلقائياً عند الدعاء والتنبيهات.</div>
+  <div id="playlist"></div>
+</section>
+
+<section class="screen" id="scr-doors">
+  <h2>حالة الأبواب <span class="demo">تجريبي — بانتظار توصيل وحدة CAN أو الحساسات</span></h2>
+  <svg id="doorSvg" viewBox="0 0 220 360">
+    <rect x="45" y="15" width="130" height="330" rx="48" fill="#8a5a33" stroke="#2b1c10" stroke-width="3"/>
+    <path d="M62 92 Q110 72 158 92 L150 128 L70 128Z" fill="#1c2b38"/>
+    <rect x="70" y="250" width="80" height="42" rx="10" fill="#1c2b38"/>
+    <rect class="doorPart" id="d-door-driver" x="30" y="132" width="20" height="66" rx="8"/>
+    <rect class="doorPart" id="d-door-front-passenger" x="170" y="132" width="20" height="66" rx="8"/>
+    <rect class="doorPart" id="d-door-rear-left" x="30" y="204" width="20" height="60" rx="8"/>
+    <rect class="doorPart" id="d-door-rear-right" x="170" y="204" width="20" height="60" rx="8"/>
+    <rect class="doorPart" id="d-trunk" x="70" y="322" width="80" height="20" rx="8"/>
+    <text x="110" y="60" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">الأمام</text>
+  </svg>
+  <div id="doorName"></div>
+  <div class="grid" id="doorTests"></div>
+</section>
+
+<section class="screen" id="scr-settings">
+  <h2>الإعدادات واختبار الأصوات</h2>
+  <label>الثيم:</label>
+  <select id="themeSel">
+    <option value="gold">ليلي ذهبي</option><option value="blue">أزرق</option>
+    <option value="red">رياضي أحمر</option><option value="teal">فيروزي</option>
+    <option value="light">نهاري فاتح</option>
+  </select>
+  <label><input type="checkbox" id="duaAuto" checked> تشغيل دعاء الركوب تلقائياً عند فتح التطبيق</label>
+  <label>مستوى صوت التنبيهات: <span id="volVal">100%</span></label>
+  <input type="range" id="vol" min="10" max="100" value="100">
+  <label>سرعة تجريبية عند غياب GPS: <span id="demoVal">0</span> كم/ساعة</label>
+  <input type="range" id="demoSpeed" min="0" max="160" value="0">
+  <label>اختبار الأصوات المسجلة:</label>
+  <div class="grid" id="soundTests"></div>
+  <p class="note">سبورتاجي الإصدار السابع: صورة حقيقية لأفق الرياض وقت الغروب وطريق مدينة واسع بأسفلت فوتوغرافي حقيقي يمتد بعرض الشاشة وتسير عليه السيارة، يتحرك بسرعتها، وعداد أشرطة ضوئية بمقاس متوازن مع الشاشة. السرعة والموقع من GPS الجهاز. حد السرعة والكاميرات والأبواب تجريبية حتى تتوفر البيانات والحساسات. الخريطة الداخلية OpenStreetMap وتحتاج إنترنت للبلاطات في هذا الإصدار.</p>
+<p class="note">حقوق الصور: أفق الرياض بعدسة B.alotaby عبر ويكيميديا كومنز (CC BY-SA 4.0)، وصور الأسفلت والخطوط من Pexels بعدسة Plato Terentev وJan van der Wolf (ترخيص Pexels الحر).</p>
+</section>
+
+<nav id="nav">
+  <button data-scr="" class="active">الرئيسية</button><button data-scr="scr-map">الخريطة</button>
+  <button data-scr="scr-music">الموسيقى</button><button data-scr="scr-doors">الأبواب</button>
+  <button data-scr="scr-settings">الإعدادات</button>
+</nav>
+<div id="toast"></div>
+<audio id="duaAudio" src="audio/dua.mp3" preload="auto"></audio>
+<audio id="alertAudio" preload="auto"></audio>
+<audio id="musicAudio" preload="auto"></audio>
+
+<script>
+/* Navigation FIRST, in its own block: a later error can never kill the buttons again. */
+(function(){
+  function show(id,btn){
+    var screens=document.querySelectorAll(".screen");
+    for(var i=0;i<screens.length;i++)screens[i].classList.remove("open");
+    var navBtns=document.querySelectorAll("#nav button");
+    for(var j=0;j<navBtns.length;j++)navBtns[j].classList.remove("active");
+    if(btn)btn.classList.add("active");
+    if(id){var s=document.getElementById(id);if(s)s.classList.add("open");}
+    if(id==="scr-map"&&window.drawTiles)window.drawTiles();
+  }
+  window.showScreen=show;
+  var btns=document.querySelectorAll("#nav button");
+  for(var i=0;i<btns.length;i++){
+    (function(b){b.addEventListener("click",function(){show(b.getAttribute("data-scr"),b);});})(btns[i]);
+  }
+})();
+</script>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";
+ clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3200)}
+window.onerror=function(m){toast("تنبيه: "+m);return true;};
+
+var settings={};
+try{settings=JSON.parse(localStorage.getItem("sportagy")||"{}");}catch(e){settings={};}
+function save(){try{localStorage.setItem("sportagy",JSON.stringify(settings));}catch(e){}}
+document.body.dataset.theme=settings.theme||"gold";
+$("themeSel").value=document.body.dataset.theme;
+$("duaAuto").checked=settings.duaAuto!==false;
+$("vol").value=settings.vol||100; $("volVal").textContent=$("vol").value+"%";
+$("demoSpeed").value=settings.demoSpeed||0; $("demoVal").textContent=$("demoSpeed").value;
+
+/* ---- distinctive speedometer: segmented light-bar arc (no needle, no tick ring).
+   52 bars fill progressively teal -> gold -> red around the car; a glowing
+   notch marks the road limit; bars past the limit burn red. ---- */
+var NS="http://www.w3.org/2000/svg",g=$("gauge");
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e;}
+function polar(cx,cy,r,deg){var a=(deg-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+var CX=300,CY=318,R=268,A0=-128,A1=128,LIMIT=80,SEG=52;
+function segColor(f){ /* gradient teal -> gold -> red */
+ var stops=[[46,230,200],[245,185,66],[255,64,48]],i=f<0.55?0:1,
+     t=f<0.55?f/0.55:(f-0.55)/0.45,a=stops[i],b=stops[i+1];
+ return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")";}
+var defs=el("defs",{});
+var glow=document.createElementNS(NS,"filter");glow.setAttribute("id","barGlow");
+glow.setAttribute("x","-60%");glow.setAttribute("y","-60%");
+glow.setAttribute("width","220%");glow.setAttribute("height","220%");
+var blur=document.createElementNS(NS,"feGaussianBlur");blur.setAttribute("stdDeviation","4.5");
+blur.setAttribute("result","b");glow.appendChild(blur);
+var merge=document.createElementNS(NS,"feMerge");
+["b","SourceGraphic"].forEach(function(n){var m=document.createElementNS(NS,"feMergeNode");
+ m.setAttribute("in",n);merge.appendChild(m);});
+glow.appendChild(merge);defs.appendChild(glow);
+/* faint full track behind the bars */
+(function(){var p0=polar(CX,CY,R,A0),p1=polar(CX,CY,R,A1);
+ el("path",{d:"M"+p0[0]+" "+p0[1]+" A"+R+" "+R+" 0 1 1 "+p1[0]+" "+p1[1],fill:"none",
+  stroke:"rgba(8,12,20,.34)","stroke-width":36,"stroke-linecap":"round"});})();
+var bars=[];
+for(var i=0;i<SEG;i++){
+ var f=i/(SEG-1),a=A0+(A1-A0)*f,len=23+15*Math.sin(f*Math.PI); /* bars swell toward top */
+ var p0=polar(CX,CY,R-len/2,a),p1=polar(CX,CY,R+len/2,a);
+ var bar=el("line",{x1:p0[0].toFixed(1),y1:p0[1].toFixed(1),x2:p1[0].toFixed(1),y2:p1[1].toFixed(1),
+  stroke:segColor(f),"stroke-width":8,"stroke-linecap":"round",opacity:0.38});
+ bar._f=f;bars.push(bar);
+}
+/* small numerals only at key points, inside the arc */
+[0,40,120,160,200,260].forEach(function(v){
+ var a=A0+(A1-A0)*v/260,pt=polar(CX,CY,R-40,a);
+ var t=el("text",{x:pt[0].toFixed(1),y:(pt[1]+6).toFixed(1),"text-anchor":"middle",
+  fill:"rgba(255,255,255,.92)","font-size":19,"font-weight":700});
+ t.textContent=v;});
+/* glowing limit notch + label */
+var limitA=A0+(A1-A0)*LIMIT/260;
+(function(){var p0=polar(CX,CY,R-24,limitA),p1=polar(CX,CY,R+24,limitA);
+ el("line",{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:"#fff","stroke-width":4.5,
+  "stroke-linecap":"round",filter:"url(#barGlow)"});
+ var pt=polar(CX,CY,R+44,limitA);
+ var t=el("text",{x:pt[0],y:pt[1]+6,"text-anchor":"middle",fill:"#ff5a4d",
+  "font-size":19,"font-weight":800});
+ t.textContent=LIMIT;})();
+var lastMilestone=0,milestoneAt=0;
+function drawGauge(v,t){
+ var f=v/260,over=v>LIMIT;
+ for(var i=0;i<SEG;i++){var b=bars[i],lit=b._f<=f;
+  b.setAttribute("opacity",lit?1:0.38);
+  b.setAttribute("stroke",lit&&over&&b._f>LIMIT/260?"#ff2d20":segColor(b._f));
+  b.setAttribute("stroke-width",lit?9:8);
+  if(lit&&i===Math.floor(f*(SEG-1))){b.setAttribute("filter","url(#barGlow)");
+   b.setAttribute("stroke-width",11.5);}
+  else b.removeAttribute("filter");}
+ var ms=Math.floor(v/20);
+ if(ms!==lastMilestone){lastMilestone=ms;milestoneAt=t;}
+}
+
+/* ---- moving road scene (canvas, light: ~30fps, paused off-home) ---- */
+var scene=$("scene"),ctx=scene.getContext("2d"),SW=0,SH=0,accentColor="#f5b942",dayPart="night";
+function refreshAccent(){var c=getComputedStyle(document.body).getPropertyValue("--accent");
+ if(c)accentColor=c.trim();}
+function sizeScene(){SW=window.innerWidth;SH=window.innerHeight;
+ scene.width=SW;scene.height=SH;refreshAccent();}
+window.addEventListener("resize",sizeScene);sizeScene();
+function skyPart(){var h=new Date().getHours();
+ dayPart=(h>=6&&h<16)?"day":(h>=16&&h<19)?"sunset":"night";refreshAccent();}
+skyPart();setInterval(skyPart,60000);
+/* Photographic scene: real city-at-dusk photo + real asphalt texture in
+   perspective + photo lamp posts. No drawn road. */
+var roadDist=0; /* metres travelled — drives road texture + lamp posts */
+var bgImg=new Image(),roadImg=new Image();
+bgImg.src="bg-city.jpg";roadImg.src="road.jpg";
+var DAYFILTER={day:"brightness(1.18) saturate(.82) hue-rotate(-14deg)",
+ sunset:"none",night:"brightness(.34) saturate(.65) hue-rotate(18deg)"};
+function drawScene(){
+ var W=SW,H=SH,cx=W/2,horizon=H*0.54;
+ /* City photo ONLY above the horizon: buildings sit behind the ground
+    plane, never below the road edges (v6 floating-ramp fix). */
+ ctx.fillStyle="#241d33";ctx.fillRect(0,0,W,horizon+2);
+ if(bgImg.complete&&bgImg.naturalWidth){
+  var bw=W,bh=W*bgImg.naturalHeight/bgImg.naturalWidth;
+  if(bh<horizon+30){var sc2=(horizon+30)/bh;bw*=sc2;bh*=sc2;}
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,horizon+2);ctx.clip();
+  try{ctx.filter=DAYFILTER[dayPart];}catch(e){}
+  /* photo base (city lights) meets the horizon */
+  ctx.drawImage(bgImg,(W-bw)/2,horizon+16-bh,bw,bh);
+  try{ctx.filter="none";}catch(e){}
+  ctx.restore();
+ }
+ /* Full-width ground plane: real asphalt texture in perspective.
+    Texture (512px) = 11 m wide 3-lane highway; plain-asphalt strip of the
+    same photo fills the shoulders to both screen edges, so no sky or
+    buildings ever show under the road. */
+ var F=H*0.72,CAM=2.1,TILE=36; /* focal px, camera height m, texture tile length m */
+ ctx.fillStyle="#17181c";ctx.fillRect(0,horizon,W,H-horizon);
+ if(roadImg.complete&&roadImg.naturalWidth){
+  var y=horizon+1;
+  while(y<H){
+   var step=Math.max(1,(y-horizon)*0.03);
+   var dFar=F*CAM/Math.max(1,y-horizon),dNear=F*CAM/Math.max(1,y+step-horizon);
+   var sFar=dFar+roadDist,sNear=dNear+roadDist;
+   var vFar=((sFar%TILE)+TILE)%TILE/TILE*1024;
+   var vNear=((sNear%TILE)+TILE)%TILE/TILE*1024;
+   var half=F*5.5/Math.max(dNear,0.1); /* road half-width px (5.5 m) */
+   /* shoulder ground: plain asphalt strip (no markings) tiled at true
+      perspective scale (~4 m tiles) across the full width */
+   var shH=Math.max(1,Math.abs(vFar-vNear));
+   var tilePx=Math.max(24,F*4/Math.max(dNear,0.1));
+   for(var sx=-tilePx;sx<W;sx+=tilePx)
+    ctx.drawImage(roadImg,196,Math.min(vNear,vFar),120,shH,sx,y,tilePx+1,step+1.5);
+   ctx.fillStyle="rgba(10,10,16,.30)";ctx.fillRect(0,y,W,step+1.5);
+   /* the highway itself, markings converging to the vanishing point */
+   if(vFar>=vNear){
+    ctx.drawImage(roadImg,0,vNear,512,Math.max(1,vFar-vNear),cx-half,y,half*2,step+1.5);
+   }else{ /* wrap across tile seam */
+    var part=(1024-vNear)/(1024-vNear+vFar);
+    ctx.drawImage(roadImg,0,vNear,512,1024-vNear,cx-half,y,half*2,step*part+1);
+    ctx.drawImage(roadImg,0,0,512,Math.max(1,vFar),cx-half,y+step*part,half*2,step*(1-part)+1.5);
+   }
+   y+=step;
+  }
+  /* curb/guardrail edge lines grounding road into the city */
+  var dBot=F*CAM/Math.max(1,H-horizon),halfBot=F*5.5/dBot;
+  ctx.strokeStyle="rgba(210,215,225,.28)";ctx.lineWidth=2;
+  [-1,1].forEach(function(s){ctx.beginPath();
+   ctx.moveTo(cx+s*4,horizon+2);ctx.lineTo(cx+s*halfBot,H);ctx.stroke();});
+  /* light grading so asphalt matches time of day */
+  if(dayPart==="sunset"){ctx.fillStyle="rgba(255,130,50,.10)";ctx.fillRect(0,horizon,W,H-horizon);}
+  if(dayPart==="night"){ctx.fillStyle="rgba(4,8,22,.48)";ctx.fillRect(0,horizon,W,H-horizon);
+   var hg=ctx.createRadialGradient(cx,H*0.72,10,cx,H*0.72,W*0.30);
+   hg.addColorStop(0,"rgba(255,240,200,.34)");hg.addColorStop(1,"rgba(255,240,200,0)");
+   ctx.fillStyle=hg;ctx.fillRect(0,horizon,W,H-horizon);}
+  if(dayPart==="day"){ctx.fillStyle="rgba(255,255,255,.06)";ctx.fillRect(0,horizon,W,H-horizon);}
+ }
+ /* atmospheric blend where asphalt meets the city photo */
+ var fog=ctx.createLinearGradient(0,horizon-10,0,horizon+H*0.20);
+ fog.addColorStop(0,"rgba(86,76,110,.62)");fog.addColorStop(0.35,"rgba(70,64,96,.30)");
+ fog.addColorStop(1,"rgba(70,64,96,0)");
+ ctx.fillStyle=fog;ctx.fillRect(0,horizon-10,W,H*0.20+10);
+ /* contact shadow directly under the tires (car bottom edge = H*0.76) */
+ var shY=H*0.752;
+ var shg=ctx.createRadialGradient(cx,shY,4,cx,shY,W*0.105);
+ shg.addColorStop(0,"rgba(0,0,0,.72)");shg.addColorStop(0.55,"rgba(0,0,0,.42)");
+ shg.addColorStop(1,"rgba(0,0,0,0)");
+ ctx.fillStyle=shg;ctx.save();ctx.translate(cx,shY);ctx.scale(1,0.16);
+ ctx.translate(-cx,-shY);ctx.fillRect(cx-W*0.105,shY-W*0.105,W*0.21,W*0.21);ctx.restore();
+ /* gentle vignette for readability */
+ var vg=ctx.createRadialGradient(cx,H*0.45,H*0.38,cx,H*0.45,W*0.74);
+ vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.34)");
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+/* ---- speed ---- */
+var targetSpeed=0,shownSpeed=0,gpsSpeed=null,gpsAt=0,lat=null,lon=null;
+window.onGps=function(la,lo,kmh,acc){lat=la;lon=lo;
+ if(kmh>=0){gpsSpeed=kmh;gpsAt=Date.now();}
+ $("mapPos").textContent="موقعك: "+la.toFixed(5)+", "+lo.toFixed(5)+(acc>0?" · دقة "+Math.round(acc)+" م":"");
+ if(mapFollow)drawTiles();};
+var lastT=0,lastDraw=0,drawnFrames=0;
+window.__roadState={offset:0,speed:0,frames:0};
+function frame(t){requestAnimationFrame(frame);
+ if(document.hidden)return;
+ if(document.querySelector(".screen.open")){lastT=t;return;} /* pause off-home */
+ var dt=lastT?Math.min(0.1,(t-lastT)/1000):0.016;lastT=t;
+ var gpsFresh=gpsSpeed!==null&&(Date.now()-gpsAt<6000);
+ targetSpeed=gpsFresh?gpsSpeed:parseFloat($("demoSpeed").value);
+ $("speedSrc").textContent=gpsFresh?"GPS حقيقي":"تجريبي — لا إشارة GPS";
+ /* smooth accel/decel: max +28 km/h per s up, -50 down (braking) */
+ var diff=targetSpeed-shownSpeed,step=(diff>0?28:50)*dt;
+ shownSpeed+=Math.max(-step,Math.min(step,diff));
+ if(Math.abs(targetSpeed-shownSpeed)<0.05)shownSpeed=targetSpeed;
+ roadDist+=shownSpeed/3.6*dt;
+ if(t-lastDraw<33)return; /* ~30fps scene: kind to the weak head unit */
+ lastDraw=t;drawnFrames++;
+ drawGauge(Math.max(0,Math.min(260,shownSpeed)),t);
+ $("speedVal").textContent=Math.round(shownSpeed);
+ drawScene();
+ var bob=shownSpeed>2?Math.sin(t/(150-Math.min(90,shownSpeed)))*Math.min(2.2,shownSpeed/45):0;
+ var sway=shownSpeed>2?Math.sin(t/700)*Math.min(0.35,shownSpeed/300):0;
+ $("carWrap").style.transform="translateX(-50%) translateY("+bob.toFixed(2)+"px) rotate("+sway.toFixed(3)+"deg)";
+ var braking=(targetSpeed<shownSpeed-3)?0.9:(dayPart==="night"&&shownSpeed>0?0.35:0.08);
+ $("brakeL").style.opacity=braking;$("brakeR").style.opacity=braking;
+ window.__roadState.offset=roadDist;window.__roadState.speed=shownSpeed;
+ window.__roadState.frames=drawnFrames;}
+requestAnimationFrame(frame);
+
+/* ---- audio: dua, alerts, music ducking ---- */
+var dua=$("duaAudio"),alertA=$("alertAudio"),music=$("musicAudio"),alertQueue=[];
+function duck(on){music.volume=on?0.08:1;}
+function playDua(){alertA.pause();alertQueue=[];duck(true);
+ dua.volume=1;try{dua.currentTime=0;}catch(e){}
+ var pr=dua.play();
+ if(pr&&pr.then)pr.then(function(){$("duaState").textContent="· يُقرأ الآن";})
+  .catch(function(){toast("اضغط إعادة الدعاء لتشغيله");});}
+dua.addEventListener("ended",function(){$("duaState").textContent="";duck(false);nextAlert();});
+$("duaReplay").addEventListener("click",playDua);
+$("duaStop").addEventListener("click",function(){dua.pause();$("duaState").textContent="";duck(false);toast("توقف الدعاء");});
+var ALERTS={"door-driver":"باب السائق مفتوح","door-front-passenger":"باب الراكب الأمامي مفتوح",
+ "door-rear-right":"الباب الخلفي الأيمن مفتوح","door-rear-left":"الباب الخلفي الأيسر مفتوح",
+ "trunk":"الشنطة مفتوحة","camera":"تنبيه كاميرا مراقبة","overspeed":"تجاوزت حد السرعة"};
+function playAlert(key){if(!dua.paused){alertQueue.push(key);toast("تنبيه بعد انتهاء الدعاء: "+ALERTS[key]);return;}
+ duck(true);alertA.src="audio/alert-"+key+".mp3";alertA.volume=($("vol").value)/100;
+ var pr=alertA.play();if(pr&&pr.catch)pr.catch(function(){});
+ toast(ALERTS[key]);}
+function nextAlert(){if(alertQueue.length)playAlert(alertQueue.shift());}
+alertA.addEventListener("ended",function(){duck(false);nextAlert();});
+if(settings.duaAuto!==false)setTimeout(playDua,700);
+
+/* ---- doors ---- */
+var doorTests=$("doorTests");
+Object.keys(ALERTS).slice(0,5).forEach(function(k){var b=document.createElement("button");
+ b.textContent="اختبار: "+ALERTS[k];
+ b.addEventListener("click",function(){showDoor(k);});doorTests.appendChild(b);});
+function showDoor(k){document.querySelectorAll(".doorPart").forEach(function(d){d.classList.remove("open");});
+ var d=$("d-"+k);if(d)d.classList.add("open");$("doorName").textContent=ALERTS[k];playAlert(k);
+ setTimeout(function(){if(d)d.classList.remove("open");$("doorName").textContent="";},6000);}
+
+/* ---- settings ---- */
+$("themeSel").addEventListener("change",function(){document.body.dataset.theme=this.value;settings.theme=this.value;save();refreshAccent();toast("تم تغيير الثيم");});
+$("duaAuto").addEventListener("change",function(){settings.duaAuto=this.checked;save();});
+$("vol").addEventListener("input",function(){$("volVal").textContent=this.value+"%";settings.vol=+this.value;save();});
+$("demoSpeed").addEventListener("input",function(){$("demoVal").textContent=this.value;settings.demoSpeed=+this.value;save();});
+var st=$("soundTests");
+var duaBtn=document.createElement("button");duaBtn.textContent="دعاء الركوب";
+duaBtn.addEventListener("click",playDua);st.appendChild(duaBtn);
+Object.keys(ALERTS).forEach(function(k){var b=document.createElement("button");
+ b.textContent=ALERTS[k];b.addEventListener("click",function(){playAlert(k);});st.appendChild(b);});
+
+/* ---- music ---- */
+var tracks=[],trackIdx=-1;
+$("musicFiles").addEventListener("change",function(){tracks=[];
+ for(var i=0;i<this.files.length;i++)
+  tracks.push({name:this.files[i].name,url:URL.createObjectURL(this.files[i])});
+ renderPlaylist();if(tracks.length)playTrack(0);});
+function renderPlaylist(){var pl=$("playlist");pl.innerHTML="";
+ tracks.forEach(function(t,i){var d=document.createElement("div");d.textContent=(i+1)+". "+t.name;
+  if(i===trackIdx)d.className="playing";
+  d.addEventListener("click",function(){playTrack(i);});pl.appendChild(d);});}
+function playTrack(i){if(!tracks.length)return;trackIdx=(i+tracks.length)%tracks.length;
+ music.src=tracks[trackIdx].url;var pr=music.play();if(pr&&pr.catch)pr.catch(function(){});
+ $("nowPlaying").textContent="الآن: "+tracks[trackIdx].name;renderPlaylist();}
+$("mPlay").addEventListener("click",function(){if(!tracks.length){toast("اختر ملفات موسيقى أولاً");return;}
+ if(music.paused)music.play();else music.pause();});
+$("mNext").addEventListener("click",function(){if(tracks.length)playTrack(trackIdx+1);else toast("اختر ملفات موسيقى أولاً");});
+$("mPrev").addEventListener("click",function(){if(tracks.length)playTrack(trackIdx-1);else toast("اختر ملفات موسيقى أولاً");});
+music.addEventListener("ended",function(){playTrack(trackIdx+1);});
+
+/* ---- internal OSM map (own tile renderer, no Google) ---- */
+var zoom=15,mapFollow=true,centerLat=24.7136,centerLon=46.6753;
+function tileXY(la,lo,z){var n=Math.pow(2,z),x=(lo+180)/360*n,
+ r=la*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;return[x,y];}
+function drawTiles(){var box=$("mapBox"),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ if(mapFollow&&lat!==null){centerLat=lat;centerLon=lon;}
+ var c=tileXY(centerLat,centerLon,zoom),cx=c[0]*256,cy=c[1]*256;
+ var x0=Math.floor((cx-W/2)/256),x1=Math.floor((cx+W/2)/256),
+     y0=Math.floor((cy-H/2)/256),y1=Math.floor((cy+H/2)/256),max=Math.pow(2,zoom);
+ var html="";
+ for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){
+  if(y<0||y>=max)continue;var tx=((x%max)+max)%max;
+  html+='<img src="https://tile.openstreetmap.org/'+zoom+"/"+tx+"/"+y+'.png" style="left:'+
+   Math.round(x*256-(cx-W/2))+"px;top:"+Math.round(y*256-(cy-H/2))+'px" alt="">';}
+ $("tiles").innerHTML=html;
+ $("marker").style.display=(lat!==null)?"block":"none";}
+window.drawTiles=drawTiles;
+$("zoomIn").addEventListener("click",function(){zoom=Math.min(18,zoom+1);drawTiles();toast("تكبير الخريطة "+zoom);});
+$("zoomOut").addEventListener("click",function(){zoom=Math.max(5,zoom-1);drawTiles();toast("تصغير الخريطة "+zoom);});
+$("mapCenter").addEventListener("click",function(){mapFollow=true;drawTiles();
+ toast(lat!==null?"تم توسيط موقعك":"لا موقع GPS بعد — الخريطة على الرياض تجريبياً");});
+var drag=null;
+$("mapBox").addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,la:centerLat,lo:centerLon};});
+$("mapBox").addEventListener("pointermove",function(e){if(!drag)return;
+ var scale=360/(256*Math.pow(2,zoom));
+ centerLon=drag.lo-(e.clientX-drag.x)*scale;
+ centerLat=drag.la+(e.clientY-drag.y)*scale*0.8;mapFollow=false;drawTiles();});
+$("mapBox").addEventListener("pointerup",function(){drag=null;});
+window.addEventListener("resize",drawTiles);
+</script>
+</body>
+</html>

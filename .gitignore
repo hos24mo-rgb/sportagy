@@ -1,0 +1,9 @@
+build/
+*.apk
+*.keystore
+assets/*.jpg
+assets/*.png
+assets/audio/
+res/
+assets-src/
+index-v*-backup.html.txt
